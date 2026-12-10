@@ -42,6 +42,15 @@ namespace BookNest.Controllers
             if (dto == null)
                 return BadRequest(new { success = false, message = "Invalid request data" });
 
+            if (!ModelState.IsValid)
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Please correct the registration fields and try again.",
+                    errors = ModelState.Where(entry => entry.Value?.Errors.Count > 0)
+                        .ToDictionary(entry => entry.Key, entry => entry.Value!.Errors.Select(error => error.ErrorMessage).ToArray())
+                });
+
             try
             {
                 var isNotUserRegister = await _HomeService.Register(dto);
@@ -75,6 +84,15 @@ namespace BookNest.Controllers
             try { 
                     if (dto == null)
                         return BadRequest(new { success = false, message = "Invalid user" });
+                    if (!ModelState.IsValid)
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Please enter a valid username and password.",
+                            errors = ModelState.Where(entry => entry.Value?.Errors.Count > 0)
+                                .ToDictionary(entry => entry.Key, entry => entry.Value!.Errors.Select(error => error.ErrorMessage).ToArray())
+                        });
+
                     var loginResult = await _HomeService.Login(dto);
                 if (!loginResult.Success)
                     return Unauthorized(new { success = false, message = "Invalid credentials" });

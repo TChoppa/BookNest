@@ -158,6 +158,25 @@ namespace BookNest.Services
             var totalPendingOrderCount = totalOrderItems.Count(o => o.Status == "Pending");
             var totalApprovedOrderCount = totalOrderItems.Count(o => o.Status == "Approved");
             var totalClearedOrderCount = totalOrderItems.Count(o => o.Status == "Cleared");
+            var (userOrderDtos, _) = await _orderRepo.GetOrderItemsByUsername(user.Username, 1, int.MaxValue, null);
+            var totalFineAmount = userOrderDtos.Sum(item => item.FineAmount);
+            var userFineSummaries = new List<UserFineSummaryDto>();
+            if (role.Name == "Librarian")
+            {
+                var (allOrderDtos, _) = await _orderRepo.GetAllOrders(1, int.MaxValue, null);
+                userFineSummaries = allOrderDtos
+                    .Where(item => item.FineAmount > 0
+                        && !string.IsNullOrWhiteSpace(item.Username)
+                        && !string.Equals(item.ReturnStatus, "Returned", StringComparison.OrdinalIgnoreCase))
+                    .GroupBy(item => item.Username)
+                    .Select(group => new UserFineSummaryDto
+                    {
+                        Username = group.Key,
+                        FineAmount = group.Sum(item => item.FineAmount)
+                    })
+                    .OrderByDescending(summary => summary.FineAmount)
+                    .ToList();
+            }
 
             var clubHostRooms = await _clubHostRepo.GetAllRooms() ?? new List<ClubHostRoom>();
             var clubHostCount = clubHostRooms.Count;
@@ -180,7 +199,9 @@ namespace BookNest.Services
                     CLubHostOngoingCount = clubHostOngoingCount,
                     CLubHostNotYetStartedCount = clubHostNotStartedCount,
                     CLubHostExpiredCount = clubHostExpiredCount,
-                    DueReturnCount = dueReturnCount
+                    DueReturnCount = dueReturnCount,
+                    TotalFineAmount = userFineSummaries.Sum(summary => summary.FineAmount),
+                    UserFineSummaries = userFineSummaries
                 };
             }
             return new DashboradDTO
@@ -194,8 +215,9 @@ namespace BookNest.Services
                 ClubHostCount = clubHostCount,
                 CLubHostOngoingCount = clubHostOngoingCount,
                 CLubHostNotYetStartedCount = clubHostNotStartedCount,
-                CLubHostExpiredCount = clubHostExpiredCount,    
-                DueReturnCount = dueReturnCount
+                CLubHostExpiredCount = clubHostExpiredCount,
+                DueReturnCount = dueReturnCount,
+                TotalFineAmount = totalFineAmount
             };
         }
 

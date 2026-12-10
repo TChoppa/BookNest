@@ -130,7 +130,7 @@ else
                                    @(order.Action ? "checked disabled" : "")>
                         </div>
                     </td>
-                    <td class="return-status-cell" data-id="@order.OrderItemId">
+                    <td class="return-status-cell" data-id="@order.OrderItemId" data-fine-amount="@order.FineAmount" title="@((order.ReturnStatus ?? "").ToLowerInvariant() == "pending" ? "Double click to record return" : "")">
                         @if ((order.ReturnStatus ?? "").ToLowerInvariant() == "pending")
                         {
                             <span class="badge bg-warning text-dark">Pending</span>
@@ -277,7 +277,7 @@ else
                     </div>
                 </td>
 
-                <td class="return-status-cell customsize" data-id="${orderItemId}"  title="${titleText}">
+                <td class="return-status-cell customsize" data-id="${orderItemId}" data-fine-amount="${fineAmount}" title="${titleText}">
                     ${returnStatusBadge}
                 </td>
 
@@ -408,101 +408,79 @@ else
             });
         });
 
-           $(document).on("dblclick",".return-status-cell",function(){
+           $(document).on("dblclick", ".return-status-cell", function () {
+               var cell = $(this).closest(".return-status-cell");
+               if (!cell.attr("title")) {
+                   return;
+               }
 
-        var cell = $(this).closest(".return-status-cell");
+               var orderItemId = cell.data("id");
+               var fineAmount = Number(cell.attr("data-fine-amount")) || 0;
 
-        // stop if not allowed
-        if(!cell.attr("title")){
-            return;
-        }
+               function recordReturn(finalFineAmount) {
+                   $.ajax({
+                       url: "/Order/UpdateReturnOrderStatus",
+                       type: "POST",
+                       data: {
+                           orderItemId: orderItemId,
+                           fineAmount: finalFineAmount
+                       },
+                       success: function (response) {
+                           if (!response.success) {
+                               Swal.fire('Error', response.message || 'Unable to record the return.', 'error');
+                               return;
+                           }
 
-        var orderItemId = cell.data("id");
+                           var row = cell.closest("tr");
+                           var updatedFine = response.order.fineAmount;
+                           row.find(".status-cell").html('<span class="badge bg-primary">Cleared</span>');
+                           cell.html('<span class="badge bg-success">Returned</span>')
+                               .attr("data-fine-amount", updatedFine)
+                               .attr("title", "")
+                               .css({ "pointer-events": "none", "cursor": "default" });
+                           row.children().eq(9).html(`<span class="text-danger ps-3">₹${updatedFine}</span>`);
+                       },
+                       error: function (xhr) {
+                           var message = xhr.responseJSON && xhr.responseJSON.message
+                               ? xhr.responseJSON.message
+                               : 'Unable to record the return.';
+                           Swal.fire('Error', message, 'error');
+                       }
+                   });
+               }
 
-        // 🔥 SHOW POPUP WITH INPUT
-        Swal.fire({
-            title: 'Enter Additional Fine',
-            input: 'number',
-            inputLabel: 'Fine Amount',
-            inputPlaceholder: 'Enter amount...',
-            showCancelButton: true,
-            confirmButtonText: 'Yes',
-            cancelButtonText: 'No',
-            inputValidator: (value) => {
-                 if (!value) {
-        return 'Please enter fine amount!';
-    }
+               if (fineAmount <= 0) {
+                   recordReturn(0);
+                   return;
+               }
 
-    // 🔥 check if number
-    if (isNaN(value)) {
-        return 'Only numbers are allowed!';
-    }
-
-    // 🔥 check negative
-    if (Number(value) < 0) {
-        return 'Fine cannot be negative!';
-    }
-
-    // 🔥 optional: max limit
-    if (Number(value) > 10000) {
-        return 'Fine is too large!';
-    }
-
-    return null; // ✅ valid
-            }
-        }).then((result) => {
-
-            // ❌ If user clicks NO → stop execution
-            if (!result.isConfirmed) {
-                return;
-            }
-
-            var fineAmount = result.value;
-
-            // ✅ Continue AJAX
-            $.ajax({
-                url: "/Order/UpdateReturnOrderStatus",
-                type: "POST",
-                data: {
-                    orderItemId: orderItemId,
-                    fineAmount: fineAmount   // 🔥 passing value
-                },
-                success: function(response){
-                      console.log(response);
-                    if(response.success){
-
-                        var row = cell.closest("tr");
-                        var action = response.order.action;
-                        var returnStatus = response.order.returnStatus;
-                        var updatedFine = response.order.fineAmount;
-                        // Update status
-                        row.find(".status-cell").html(
-                            action
-                            ? '<span class="badge bg-primary">Cleared</span>'
-                            : '<span class="badge bg-warning text-dark">Pending</span>'
-                        );
-
-                        // Update return status
-                        row.find(".return-status-cell").html(
-                            returnStatus.toLowerCase()==="pending"
-                            ? '<span class="badge bg-warning text-dark">Pending</span>'
-                            : '<span class="badge bg-success">Returned</span>'
-                        );
-                             row.children().eq(9).html(
-                            `<span class="text-danger ps-3">₹${updatedFine}</span>`
-                        );
-
-                    } else {
-                        Swal.fire('Error', response.message, 'error');
-                    }
-                },
-                error:function(){
-                    Swal.fire('Error', 'Something went wrong', 'error');
-                }
-            });
-
-        });
-    });
+               Swal.fire({
+                   title: 'Confirm Fine Amount',
+                   input: 'number',
+                   inputLabel: 'Fine Amount (₹)',
+                   inputValue: fineAmount,
+                   inputAttributes: { min: 0, max: 10000, step: 1 },
+                   showCancelButton: true,
+                   confirmButtonText: 'Confirm Return',
+                   cancelButtonText: 'Cancel',
+                   inputValidator: function (value) {
+                       if (value === '' || value === null) {
+                           return 'Enter a fine amount, or cancel to leave the return unchanged.';
+                       }
+                       if (!Number.isFinite(Number(value))) {
+                           return 'Enter a valid number.';
+                       }
+                       if (Number(value) < 0 || Number(value) > 10000) {
+                           return 'Fine must be between ₹0 and ₹10,000.';
+                       }
+                       return null;
+                   }
+               }).then(function (result) {
+                   if (result.isConfirmed) {
+                       recordReturn(Number(result.value));
+                   }
+               });
+           });
 
         document.addEventListener('DOMContentLoaded',()=>fetchData(input?input.value:'',currentPage));
     })();

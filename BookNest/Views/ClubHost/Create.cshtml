@@ -2,33 +2,49 @@
 
 <div class="container mt-4">
     <div class="card shadow border-0">
+        <button type="button" id="closeCardBtn" class="btn-close position-absolute"
+                style="top: 10px; right: 10px; z-index: 10;" aria-label="Close"></button>
         <div class="card-header bg-primary text-white">
-            <h3 class="mb-0 text-center"> Club Host Room</h3>
+            <h3 class="mb-0 text-center">Club Host Room</h3>
         </div>
         <div class="card-body">
-            <form asp-action="Create" method="post" class="needs-validation" novalidate>
+            <form asp-action="Create" method="post" id="clubHostForm" novalidate>
+
+                <!-- Name -->
                 <div class="mb-3">
                     <label asp-for="Name" class="form-label fw-semibold">Name (Creator)</label>
-                    <input asp-for="Name" class="form-control" placeholder="Enter your name" />
+                    <input asp-for="Name" class="form-control" placeholder="Enter your name" id="Name" />
+                    <div class="invalid-feedback" id="Name-error">Name is required.</div>
                 </div>
+
+                <!-- Topic -->
                 <div class="mb-3">
                     <label asp-for="Topic" class="form-label fw-semibold">Topic</label>
-                    <input asp-for="Topic" class="form-control" placeholder="Enter discussion topic" />
+                    <input asp-for="Topic" class="form-control" placeholder="Enter discussion topic" id="Topic" />
+                    <div class="invalid-feedback" id="Topic-error">Topic is required.</div>
                 </div>
+
+                <!-- Start & End Time -->
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label asp-for="StartTime" class="form-label fw-semibold">Start Time</label>
-                        <input asp-for="StartTime" type="datetime-local" class="form-control" />
+                        <input asp-for="StartTime" type="datetime-local" class="form-control" id="StartTime" />
+                        <div class="invalid-feedback" id="StartTime-error">Start time is required.</div>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label asp-for="EndTime" class="form-label fw-semibold">End Time</label>
-                        <input asp-for="EndTime" type="datetime-local" class="form-control" />
+                        <input asp-for="EndTime" type="datetime-local" class="form-control" id="EndTime" />
+                        <div class="invalid-feedback" id="EndTime-error">End time is required.</div>
                     </div>
                 </div>
+
+                <!-- Location -->
                 <div class="mb-3">
                     <label asp-for="Location" class="form-label fw-semibold">Location</label>
-                    <input asp-for="Location" class="form-control" placeholder="Enter location" />
+                    <input asp-for="Location" class="form-control" placeholder="Enter location" id="Location" />
+                    <div class="invalid-feedback" id="Location-error">Location is required.</div>
                 </div>
+
                 <div class="d-flex justify-content-end">
                     <button type="submit" class="btn btn-success px-4">
                         <i class="bi bi-check-circle"></i> Create Room
@@ -38,3 +54,103 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+
+    <script>
+             document.getElementById('closeCardBtn').addEventListener('click', function () {
+        window.location.href = '@Url.Action("Index", "ClubHost")';
+             });
+        document.getElementById('clubHostForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            let isValid = true;
+
+            // Helper functions
+            function setError(fieldId, message) {
+                const field = document.getElementById(fieldId);
+                const error = document.getElementById(fieldId + '-error');
+                field.classList.add('is-invalid');
+                field.classList.remove('is-valid');
+                if (message) error.textContent = message;
+                isValid = false;
+            }
+
+            function setValid(fieldId) {
+                const field = document.getElementById(fieldId);
+                field.classList.remove('is-invalid');
+                field.classList.add('is-valid');
+            }
+
+            // --- Name ---
+            const name = document.getElementById('Name').value.trim();
+            if (!name) {
+                setError('Name', 'Name is required.');
+            } else if (name.length < 2) {
+                setError('Name', 'Name must be at least 2 characters.');
+            } else {
+                setValid('Name');
+            }
+
+            // --- Topic ---
+            const topic = document.getElementById('Topic').value.trim();
+            if (!topic) {
+                setError('Topic', 'Topic is required.');
+            } else if (topic.length < 3) {
+                setError('Topic', 'Topic must be at least 3 characters.');
+            } else {
+                setValid('Topic');
+            }
+
+            // --- Start Time ---
+            const startTimeVal = document.getElementById('StartTime').value;
+            const startTime = startTimeVal ? new Date(startTimeVal) : null;
+            const now = new Date();
+
+            if (!startTimeVal) {
+                setError('StartTime', 'Start time is required.');
+            } else if (startTime <= now) {
+                setError('StartTime', 'Start time must be in the future.');
+            } else {
+                setValid('StartTime');
+            }
+
+            // --- End Time ---
+            const endTimeVal = document.getElementById('EndTime').value;
+            const endTime = endTimeVal ? new Date(endTimeVal) : null;
+
+            if (!endTimeVal) {
+                setError('EndTime', 'End time is required.');
+            } else if (startTime && endTime <= startTime) {
+                setError('EndTime', 'End time must be after start time.');
+            } else {
+                setValid('EndTime');
+            }
+
+            // --- Location ---
+            const location = document.getElementById('Location').value.trim();
+            if (!location) {
+                setError('Location', 'Location is required.');
+            } else if (location.length < 3) {
+                setError('Location', 'Location must be at least 3 characters.');
+            } else {
+                setValid('Location');
+            }
+
+            // Submit if all valid
+            if (isValid) {
+                this.submit();
+            }
+        });
+
+        // Live validation on blur
+        ['Name', 'Topic', 'StartTime', 'EndTime', 'Location'].forEach(function (id) {
+            document.getElementById(id).addEventListener('blur', function () {
+                if (this.value.trim()) {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                }
+            });
+        });
+    </script>
+}

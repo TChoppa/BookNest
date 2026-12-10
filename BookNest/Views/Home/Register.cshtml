@@ -7,13 +7,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Gift Picker</title>
+    <title>Login - Book Nest</title>
 
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="~/css/auth.css" rel="stylesheet" />
 
     <style>
         /* =======================
@@ -184,85 +182,77 @@
         }
     </style>
 </head>
-<body>
-
-    @* <div class="gift-picker-wrapper">
-        <h1 class="p">BOOK NEST</h1>
-    </div> *@
-
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-6">
-                <div class="card shadow">
-                    <div class="card-header">
-                        REGISTER
-                    </div>
-                    <div><br /></div>
-                    <div class="card-body">
-                        <form id="registerForm">
-                            <div class="form-group mb-3">
-                                <input type="text" id="UserName" name="UserName"
-                                       class="form-control" placeholder="Username/UserId" required minlength="3" maxlength="20" pattern="[A-Za-z0-9]+" />
-                            </div>
-                            <div class="form-group mb-3">
-                                <input type="text" id="FirstName" name="FirstName"
-                                       class="form-control" placeholder="FirstName" required minlength="3" maxlength="20" pattern="[A-Za-z0-9]+" />
-                            </div>
-                            <div class="form-group mb-3">
-                                <input type="text" id="LastName" name="LastName"
-                                       class="form-control" placeholder="LastName" required minlength="3" maxlength="20" pattern="[A-Za-z0-9]+" />
-                            </div>
-                            <div class="form-group mb-3">
-                                <input type="email" id="Email" name="Email"
-                                       class="form-control" placeholder="Email" required" />
-                            </div>
-
-                            <div class="form-group mb-3 position-relative">
-                                <select id="UserRole" name="UserRole" class="form-control custom-select" required>
-                                    <option value="">-- Select Role --</option>
-                                    <option value="1">Student</option>
-                                    <option value="2">Faculty</option>
-                                    <option value="3">Librarian</option>
-                                    <option value="4">Admin</option>
-                                </select>
-                                <i class="bi bi-chevron-down select-arrow"></i>
-                            </div>
-
-                            <div class="form-group mb-3">
-                                @*  <input type="password" id="Password" name="Password"
-                                       class="form-control" placeholder="Password" required minlength="6" /> *@
-                                <div class="input-group">
-                                    <input type="password" id="Password" name="Password"
-                                           class="form-control" placeholder="Password" required minlength="6" />
-                                    <button type="button" class="pwd-toggle-btn" id="togglePassword" aria-label="Toggle password visibility" title="Show password">
-                                        <!-- eye icon (visible) -->
-                                        <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                                            <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8z" />
-                                            <path d="M8 5.5A2.5 2.5 0 1 0 8 10a2.5 2.5 0 0 0 0-4.5z" />
-                                        </svg>
-                                    </button>
-
-                                </div>
-                            </div>
-                            <div class="form-group mb-3">
-                                <span id="msg"></span>
-                            </div>
-                            <br />
-                            <div class="d-flex justify-content-center">
-                                <button type="submit" id="btnLogin" class="btn btn-info">Register</button>
-                            </div>
-                        </form>
-
-                        <div class="mt-2 text-center">
-                            Already have an Account ?
-                            <a href="@Url.Action("Login", "Home")" id="btnRegisterHide">Login</a>
-                        </div>
-
+<body class="auth-shell">
+    <main class="auth-page auth-register">
+        <div class="auth-main">
+            <section class="auth-intro">
+                <div class="auth-library-scene" aria-hidden="true">
+                    <div class="library-window"><span></span><span></span><span></span><span></span></div>
+                    <div class="library-shelf"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="library-desk"></div>
+                    <div class="library-plant"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
+                </div>
+                <div class="auth-brand">
+                    <i class="bi bi-book-half auth-brand-icon"></i>
+                    <div>
+                        <div class="auth-brand-name">Book<span>Nest</span></div>
+                        <div class="auth-brand-caption">— Library Management System —</div>
                     </div>
                 </div>
-            </div>
+                <h1>Join BookNest!</h1>
+                <p class="auth-intro-copy">Create your account to discover books, reserve copies, and connect with your campus community.</p>
+                <div class="auth-highlights">
+                    <div class="auth-highlight"><i class="bi bi-book"></i>Browse<br />Books</div>
+                    <div class="auth-highlight"><i class="bi bi-calendar2-check"></i>Reserve<br />Books</div>
+                    <div class="auth-highlight"><i class="bi bi-people-fill"></i>Join<br />Clubs</div>
+                    <div class="auth-highlight"><i class="bi bi-bell-fill"></i>Get<br />Notifications</div>
+                </div>
+                <div class="auth-books-art" aria-hidden="true"><div class="auth-book"></div><div class="auth-book"></div><div class="auth-book"></div></div>
+            </section>
+
+            <section class="auth-card">
+                <div class="auth-card-header">
+                    <span class="auth-card-icon"><i class="bi bi-person-plus-fill"></i></span>
+                    <h2>CREATE ACCOUNT</h2>
+                    <p>Get started with BookNest</p>
+                </div>
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group"><input type="text" id="UserName" name="UserName" class="form-control" placeholder="Username / User ID" required minlength="3" maxlength="20" pattern="[A-Za-z0-9]+" title="Use 3 to 20 letters or numbers." autocomplete="username" /></div>
+                    <div class="row g-2">
+                        <div class="col-sm-6 form-group"><input type="text" id="FirstName" name="FirstName" class="form-control" placeholder="First name" required minlength="3" maxlength="20" pattern="[A-Za-z0-9]+" title="Use 3 to 20 letters or numbers." autocomplete="given-name" /></div>
+                        <div class="col-sm-6 form-group"><input type="text" id="LastName" name="LastName" class="form-control" placeholder="Last name" required minlength="3" maxlength="20" pattern="[A-Za-z0-9]+" title="Use 3 to 20 letters or numbers." autocomplete="family-name" /></div>
+                    </div>
+                    <div class="form-group"><input type="email" id="Email" name="Email" class="form-control" placeholder="Email address" required maxlength="254" title="Enter a valid email address (maximum 254 characters)." autocomplete="email" /></div>
+                    <div class="form-group position-relative">
+                        <select id="UserRole" name="UserRole" class="form-control custom-select" required>
+                            <option value="">Select your role</option>
+                            <option value="1">Student</option>
+                            <option value="2">Faculty</option>
+                            <option value="3">Librarian</option>
+                            <option value="4">Admin</option>
+                        </select>
+                        <i class="bi bi-chevron-down select-arrow"></i>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-group auth-input-group">
+                            <span class="auth-input-icon"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" id="Password" name="Password" class="form-control" placeholder="Password" required minlength="6" maxlength="100" title="Password must be between 6 and 100 characters." autocomplete="new-password" />
+                            <button type="button" class="pwd-toggle-btn" id="togglePassword" aria-label="Toggle password visibility" title="Show password">
+                                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8z" />
+                                    <path d="M8 5.5A2.5 2.5 0 1 0 8 10a2.5 2.5 0 0 0 0-4.5z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="auth-message mb-2"><span id="msg"></span></div>
+                    <button type="submit" id="btnLogin" class="auth-submit"><i class="bi bi-person-check-fill me-2"></i>Register</button>
+                </form>
+                <div class="auth-switch">Already have an account? <a class="auth-link ms-1" href="@Url.Action("Login", "Home")" id="btnRegisterHide">Login</a></div>
+            </section>
         </div>
-    </div>
+        <footer class="auth-footer"><i class="bi bi-mortarboard"></i><strong>BookNest</strong><span>·</span><span>Knowledge Today. A Better Tomorrow.</span></footer>
+    </main>
 
     <!-- jQuery & Bootstrap JS -->
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
@@ -304,7 +294,6 @@
 
             function RegisterData()
             {
-                debugger;
                 return {
                     Username: $("#UserName").val(),
                     Firstname: $("#FirstName").val(),
@@ -322,8 +311,6 @@
                         type: "POST",
                         data: RegisterData(),
                         success: function (response) {
-                            debugger;
-
                             if (response.success) {
                                 $("#UserName").val("")
                                 $("#FirstName").val("")
@@ -335,7 +322,6 @@
                                 window.location.href = response.redirectUrl;
                             }
                             else {
-                                debugger;
                                      $("#msg")
                                     .removeClass("text-success")
                                     .addClass("text-danger")
@@ -349,20 +335,19 @@
                             }
                         },
                      error: function (xhr) {
-                        //let msg = "Something went wrong";
+                         var response = xhr.responseJSON || {};
+                         var fieldErrors = response.errors ? Object.keys(response.errors).map(function (field) {
+                             return response.errors[field].join(" ");
+                         }).join(" ") : "";
+                         var message = fieldErrors || response.message || "Unable to create the account. Please try again.";
 
-                        if (xhr.responseJSON && xhr.responseJSON.message) {
-                            msg = xhr.responseJSON.message;   // 👈 message from controller
-                        }
-
-                        $("#msg")
-                            .removeClass("text-success")
-                            .addClass("text-danger")
-                            .text(msg)
-                            .fadeIn(200)
-                            .delay(3000)
-                            .fadeOut();
-                    }
+                         $("#msg")
+                             .removeClass("text-success")
+                             .addClass("text-danger")
+                             .text(message)
+                             .stop(true, true)
+                             .fadeIn(200);
+                     }
 
                     });
                 });

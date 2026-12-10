@@ -14,5 +14,7 @@
          public int CLubHostNotYetStartedCount { get; set; } 
          public int CLubHostExpiredCount { get; set; }
         public int DueReturnCount { get; set; }
+        public decimal TotalFineAmount { get; set; }
+        public List<UserFineSummaryDto> UserFineSummaries { get; set; } = new();
     }
 }

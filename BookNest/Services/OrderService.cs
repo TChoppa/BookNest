@@ -417,7 +417,7 @@ namespace BookNest.Services
 
             orderItem.Status = "Cleared";
             orderItem.ReturnStatus = "Returned";
-            orderItem.FineAmount += fineAmount;
+            orderItem.FineAmount = fineAmount;
             await _orderRepo.UpdateOrderItem(orderItem);
 
             var book = await _bookRepo.GetBookByIds(orderItem.BookId);

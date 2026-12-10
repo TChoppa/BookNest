@@ -102,7 +102,7 @@ namespace BookNest.Controllers
             return Ok(new { success = true });
         }
         [HttpPost]
-        [Authorize(Roles = "Librarian")]
+        [Authorize(Roles = "Librarian,Admin")]
         public async Task<IActionResult> UpdateOrderStatus(int orderItemId)
         {
             //var username = HttpContext.Session.GetString("UserName");
@@ -115,12 +115,13 @@ namespace BookNest.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Librarian")]
+        [Authorize(Roles = "Librarian,Admin")]
         public async Task<IActionResult> UpdateReturnOrderStatus(int orderItemId , decimal fineAmount)
         {
-            //var username = HttpContext.Session.GetString("UserName");
             if (orderItemId <= 0)
                 return BadRequest(new { success = false, message = "Invalid order item ID" });
+            if (fineAmount < 0 || fineAmount > 10000)
+                return BadRequest(new { success = false, message = "Fine amount must be between 0 and 10000." });
             var res = await _orderService.UpdateReturnOrderStatus(orderItemId,fineAmount);
             if (res == null)
                 return Unauthorized(new { success = false, message = "Order Not Updated" });
