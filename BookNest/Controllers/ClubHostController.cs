@@ -10,6 +10,11 @@ namespace BookNest.Controllers
 {
     public class ClubHostController : Controller
     {
+        private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".pdf", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".txt", ".jpg", ".jpeg", ".png", ".gif"
+        };
+        private const long MaxFileBytes = 10 * 1024 * 1024;
         private readonly IClubHostService _clubHostService;
         public ClubHostController(IClubHostService clubHostService)
         {
@@ -52,6 +57,10 @@ namespace BookNest.Controllers
         {
             if (!await _clubHostService.CanUpload(roomId, User.Identity!.Name!))
                 return StatusCode(403, new { success = false, message = "Only participants can attach files while the room is ongoing." });
+
+            // check every file before saving any of them
+            if (files.Any(f => !AllowedExtensions.Contains(Path.GetExtension(f.FileName)) || f.Length > MaxFileBytes))
+                return BadRequest(new { success = false, message = "Only documents and images up to 10 MB can be attached." });
 
             var uploadedFiles = new List<object>();
 

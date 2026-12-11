@@ -1,0 +1,46 @@
+@model List<BookNest.Models.Publication>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.PageTitle = "My Publications";
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<div class="d-flex justify-content-end gap-2 mb-3">
+    <a class="btn btn-outline-primary btn-sm" asp-action="Index">All Publications</a>
+    <a class="btn btn-success btn-sm" asp-action="Create"><i class="bi bi-plus-lg"></i> Publish a Book</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p>You haven't submitted a book yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Cover</th><th>Title</th><th>Price</th><th>Status</th><th>Book file</th></tr></thead>
+            <tbody>
+                @foreach (var book in Model)
+                {
+                    <tr>
+                        <td><img src="@book.CoverImageUrl" alt="@book.Title" style="width:60px;border-radius:4px;" /></td>
+                        <td>@book.Title</td>
+                        <td>₹@book.Price.ToString("0.##")</td>
+                        <td>
+                            <span class="badge @(book.Status == "Approved" ? "bg-success" : book.Status == "Rejected" ? "bg-danger" : "bg-warning text-dark")">@book.Status</span>
+                            @if (book.RejectionReason != null)
+                            {
+                                <div class="small text-muted">@book.RejectionReason</div>
+                            }
+                        </td>
+                        <td><a asp-action="Pdf" asp-route-id="@book.PublicationId" target="_blank">Open PDF</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

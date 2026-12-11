@@ -1,0 +1,71 @@
+@model List<BookNest.Models.Publication>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.PageTitle = "Student Publications";
+    var purchases = (Dictionary<int, string>)ViewBag.MyPurchases;
+    var canBuy = User.IsInRole("Student") || User.IsInRole("Faculty");
+}
+
+<div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+    @if (canBuy)
+    {
+        <a class="btn btn-outline-primary btn-sm" asp-controller="Sales" asp-action="Purchases">My Purchases</a>
+    }
+    @if (User.IsInRole("Student"))
+    {
+        <a class="btn btn-outline-primary btn-sm" asp-controller="Sales" asp-action="Earnings">My Earnings</a>
+    }
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-outline-primary btn-sm" asp-controller="Sales" asp-action="Manage">Sales &amp; Commission</a>
+    }
+    @if (User.IsInRole("Student"))
+    {
+        <a class="btn btn-outline-primary btn-sm" asp-action="Mine">My Publications</a>
+        <a class="btn btn-success btn-sm" asp-action="Create"><i class="bi bi-plus-lg"></i> Publish a Book</a>
+    }
+    @if (User.IsInRole("Librarian") || User.IsInRole("Admin"))
+    {
+        <a class="btn btn-primary btn-sm" asp-action="Review">Review Submissions</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <p>No student books have been published yet.</p>
+}
+
+<div class="row g-3">
+    @foreach (var book in Model)
+    {
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <img src="@book.CoverImageUrl" class="card-img-top" alt="@book.Title" style="height:220px;object-fit:cover;" />
+                <div class="card-body">
+                    <h5 class="card-title">@book.Title</h5>
+                    <p class="text-muted small mb-2">by @book.AuthorUsername</p>
+                    <p class="small">@book.Description</p>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">₹@book.Price.ToString("0.##")</span>
+                    @if (canBuy && !string.Equals(book.AuthorUsername, User.Identity!.Name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        var status = purchases.GetValueOrDefault(book.PublicationId);
+                        if (status == "Paid")
+                        {
+                            <a class="btn btn-primary btn-sm" asp-action="Pdf" asp-route-id="@book.PublicationId" target="_blank">Open PDF</a>
+                        }
+                        else if (status == "Pending")
+                        {
+                            <span class="badge bg-warning text-dark">Awaiting confirmation</span>
+                        }
+                        else
+                        {
+                            <a class="btn btn-success btn-sm" asp-controller="Sales" asp-action="Buy" asp-route-id="@book.PublicationId">Buy</a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

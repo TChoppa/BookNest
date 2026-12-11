@@ -47,7 +47,7 @@
                         <h6>Attachments</h6>
                         @if (room.isActive == "Ongoing" && isMember)
                         {
-                            <input type="file" class="form-control upload-file mb-2" data-roomid="@room.Id" multiple />
+                            <input type="file" class="form-control upload-file mb-2" data-roomid="@room.Id" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.gif" multiple />
                         }
                         else if (room.isActive == "Ongoing")
                         {
@@ -121,10 +121,10 @@
                     var existingCount = $("#files-" + roomId + " a").length;
                     response.forEach(function (file, index) {
                         var number = existingCount + index + 1;
-                        var html = `<a href="${file.filePath}" target="_blank" class="d-block">
-                                       ${number}. 📎 ${file.fileName}
-                                    </a>`;
-                        $("#files-" + roomId).append(html);
+                        // .text() keeps a file name from being run as HTML
+                        var link = $("<a>", { href: file.filePath, target: "_blank", "class": "d-block" })
+                            .text(number + ". 📎 " + file.fileName);
+                        $("#files-" + roomId).append(link);
                     });
                 },
                 error: function (xhr) {

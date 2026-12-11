@@ -57,9 +57,10 @@
     .fine-summary-label strong { display: block; color: #632d2a; font-size: 1.1rem; }
     .fine-summary-label span { color: #815b58; font-size: .9rem; }
     .fine-summary-total { font-size: 1.8rem; font-weight: 780; white-space: nowrap; }
-    .fine-summary-list { margin-bottom: 22px; background: linear-gradient(110deg, #fff, #fff7f6); border-color: #f4cdca; }
+    .fine-summary-list { margin-top: 22px; background: linear-gradient(110deg, #fff, #fff7f6); border-color: #f4cdca; }
     .fine-summary-subtitle { display: inline-block; margin: 5px 0 0 29px; color: #815b58; font-size: .9rem; }
-    .fine-user-list { display: grid; gap: 8px; }
+    /* shows 3 rows (3 x 50px + 2 gaps); the rest scroll */
+    .fine-user-list { display: grid; grid-auto-rows: 50px; gap: 8px; max-height: 166px; overflow-y: auto; padding-right: 4px; }
     .fine-user-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; border: 1px solid #f1d8d5; border-radius: 12px; color: #632d2a; text-decoration: none; background: rgba(255,255,255,.82); }
     .fine-user-row:hover { color: #812525; background: #fff0ef; border-color: #eabbb6; }
     .fine-user-row strong { white-space: nowrap; }
@@ -123,27 +124,7 @@
         }
     </div>
 
-    @if (User.IsInRole("Librarian") && Model.UserFineSummaries.Any())
-    {
-        <section class="dashboard-card fine-summary-list">
-            <div class="dashboard-card-head">
-                <div>
-                    <h2 class="dashboard-card-title"><i class="bi bi-cash-coin"></i>Fines by User</h2>
-                    <span class="fine-summary-subtitle">Outstanding total: ₹@Model.TotalFineAmount.ToString("0.##")</span>
-                </div>
-            </div>
-            <div class="fine-user-list">
-                @foreach (var fine in Model.UserFineSummaries)
-                {
-                    <a class="fine-user-row" href="@Url.Action("GetAllOrders", "Order", new { search = fine.Username })">
-                        <span><i class="bi bi-person-circle"></i> @fine.Username</span>
-                        <strong>₹@fine.FineAmount.ToString("0.##") <i class="bi bi-arrow-up-right"></i></strong>
-                    </a>
-                }
-            </div>
-        </section>
-    }
-    else if (!User.IsInRole("Librarian") && Model.TotalFineAmount > 0)
+    @if (!User.IsInRole("Librarian") && Model.TotalFineAmount > 0)
     {
         <a class="dashboard-card fine-summary" href="@Url.Action("GetOrderByUsername", "Order")" aria-label="View your orders and fines">
             <span class="fine-summary-label">
@@ -152,6 +133,66 @@
             </span>
             <span class="fine-summary-total">₹@Model.TotalFineAmount.ToString("0.##") <i class="bi bi-arrow-up-right"></i></span>
         </a>
+    }
+
+    @{
+        var publicationCounts = (Dictionary<string, int>)ViewBag.PublicationCounts;
+        var isReviewer = User.IsInRole("Librarian") || User.IsInRole("Admin");
+    }
+    @if (isReviewer || User.IsInRole("Student"))
+    {
+        <section class="dashboard-card overdue-card">
+            <div class="dashboard-card-head">
+                <h2 class="dashboard-card-title"><i class="bi bi-journal-richtext"></i>@(isReviewer ? "Student Publications" : "My Publications")</h2>
+                <a class="dashboard-outline-link" href="@Url.Action(isReviewer ? "Review" : "Mine", "Publication")">@(isReviewer ? "Review" : "View") <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="metric-list">
+                <div class="metric"><span class="metric-icon metric-pending"><i class="bi bi-clock-history"></i></span><strong class="metric-count">@publicationCounts.GetValueOrDefault("Pending")</strong><span class="metric-label">Pending</span></div>
+                <div class="metric"><span class="metric-icon metric-approved"><i class="bi bi-check-lg"></i></span><strong class="metric-count">@publicationCounts.GetValueOrDefault("Approved")</strong><span class="metric-label">Approved</span></div>
+                <div class="metric"><span class="metric-icon metric-expired"><i class="bi bi-x-lg"></i></span><strong class="metric-count">@publicationCounts.GetValueOrDefault("Rejected")</strong><span class="metric-label">Rejected</span></div>
+            </div>
+        </section>
+    }
+
+    @{
+        var sales = (BookNest.DTO.SalesSummaryDto)ViewBag.Sales;
+        string Money(decimal value) => "₹" + value.ToString("0.##");
+        var salesTitle = "";
+        var salesPage = "";
+        var salesFigures = new List<(string Label, string Value)>();
+        if (User.IsInRole("Admin"))
+        {
+            salesTitle = "Sales & Commission";
+            salesPage = Url.Action("Manage", "Sales")!;
+            salesFigures.AddRange(new[] { ("Commission earned", Money(sales.Commission)), ("Payments to confirm", sales.PaymentsToConfirm.ToString()), ("Owed to authors", Money(sales.PayoutsDue)) });
+        }
+        else if (User.IsInRole("Student"))
+        {
+            salesTitle = "Book Sales & Purchases";
+            salesPage = Url.Action("Earnings", "Sales")!;
+            salesFigures.AddRange(new[] { ("Books bought", sales.Purchased.ToString()), ("Earned", Money(sales.Earned)), ("Waiting for payout", Money(sales.AwaitingPayout)) });
+        }
+        else if (User.IsInRole("Faculty"))
+        {
+            salesTitle = "My Purchases";
+            salesPage = Url.Action("Purchases", "Sales")!;
+            salesFigures.AddRange(new[] { ("Books bought", sales.Purchased.ToString()), ("Awaiting confirmation", sales.AwaitingConfirmation.ToString()) });
+        }
+    }
+    @if (salesFigures.Count > 0)
+    {
+        <section class="dashboard-card overdue-card">
+            <div class="dashboard-card-head">
+                <h2 class="dashboard-card-title"><i class="bi bi-cash-stack"></i>@salesTitle</h2>
+                <a class="dashboard-outline-link" href="@salesPage">View <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="metric-list">
+                @foreach (var figure in salesFigures)
+                {
+                    <div class="metric"><strong class="metric-count">@figure.Value</strong><span class="metric-label">@figure.Label</span></div>
+                }
+            </div>
+        </section>
     }
 
     <div class="dashboard-bottom">
@@ -186,4 +227,25 @@
             </div>
         </section>
     </div>
+
+    @if (User.IsInRole("Librarian") && Model.UserFineSummaries.Any())
+    {
+        <section class="dashboard-card fine-summary-list">
+            <div class="dashboard-card-head">
+                <div>
+                    <h2 class="dashboard-card-title"><i class="bi bi-cash-coin"></i>Fines by User</h2>
+                    <span class="fine-summary-subtitle">Outstanding total: ₹@Model.TotalFineAmount.ToString("0.##")</span>
+                </div>
+            </div>
+            <div class="fine-user-list">
+                @foreach (var fine in Model.UserFineSummaries)
+                {
+                    <a class="fine-user-row" href="@Url.Action("GetAllOrders", "Order", new { search = fine.Username })">
+                        <span><i class="bi bi-person-circle"></i> @fine.Username</span>
+                        <strong>₹@fine.FineAmount.ToString("0.##") <i class="bi bi-arrow-up-right"></i></strong>
+                    </a>
+                }
+            </div>
+        </section>
+    }
 </div>

@@ -1,0 +1,53 @@
+@model BookNest.Models.Publication
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.PageTitle = "Buy Book";
+    string? upiId = ViewBag.UpiId;
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-warning">@message</div>
+}
+
+<div class="card shadow-sm" style="max-width:620px;">
+    <div class="card-body">
+        <h5>@Model.Title</h5>
+        <p class="text-muted">by @Model.AuthorUsername</p>
+        <p class="fs-4 fw-bold">₹@Model.Price.ToString("0.##")</p>
+
+        @if (upiId != null)
+        {
+            <div class="alert alert-info">Pay by UPI to <strong>@upiId</strong>, then enter the transaction reference. Or pay cash to Admin.</div>
+        }
+        else
+        {
+            <div class="alert alert-info">Pay cash to Admin.</div>
+        }
+
+        <form asp-action="Buy" method="post">
+            <input type="hidden" name="publicationId" value="@Model.PublicationId" />
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="paymentMethod">Payment method</label>
+                <select id="paymentMethod" name="paymentMethod" class="form-select">
+                    @if (upiId != null)
+                    {
+                        <option value="UPI">UPI</option>
+                    }
+                    <option value="Cash">Cash</option>
+                </select>
+            </div>
+            @if (upiId != null)
+            {
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="reference">UPI transaction reference (UPI only)</label>
+                    <input id="reference" name="reference" class="form-control" maxlength="50" />
+                </div>
+            }
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" asp-controller="Publication" asp-action="Index">Cancel</a>
+                <button type="submit" class="btn btn-success">Send purchase request</button>
+            </div>
+        </form>
+    </div>
+</div>

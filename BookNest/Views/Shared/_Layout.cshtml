@@ -120,6 +120,15 @@
     </style>
 </head>
 
+@{
+    // librarian approves books, admin confirms payments
+    var isAdminUser = User.IsInRole("Admin");
+    var hasApprovals = isAdminUser || User.IsInRole("Librarian");
+    var approvalPage = isAdminUser ? Url.Action("Manage", "Sales") : Url.Action("Review", "Publication");
+    var approvalCountUrl = isAdminUser ? Url.Action("GetPendingCount", "Sales") : Url.Action("GetPendingCount", "Publication");
+    var approvalText = isAdminUser ? "A book payment is waiting for confirmation." : "A student book is waiting for approval.";
+}
+
 <body>
 
     <div class="layout-flex">
@@ -183,6 +192,11 @@
                 </li>
 
                 <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "ClubHost")"><i class="bi bi-gear"></i> ClubHost</a></li>
+                <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Publication")"><i class="bi bi-journal-richtext"></i> Student Publications</a></li>
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item"><a class="nav-link" href="@Url.Action("Manage", "Sales")"><i class="bi bi-cash-stack"></i> Sales &amp; Commission</a></li>
+                }
                 <li class="nav-item"><a class="nav-link" href="@Url.Action("ViewCart", "CartControllercs")"><i class="bi bi-cart"></i> Cart</a></li>
                 <li class="nav-item"><a class="nav-link" href="@Url.Action("GetOrderByUsername", "Order")"><i class="bi bi-box"></i> Orders</a></li>
                 @if (User.IsInRole("Student") || User.IsInRole("Librarian"))
@@ -203,7 +217,7 @@
                 }
 
                 <li class="nav-item mt-2 logout" id="logout">
-                    <a class="nav-link text-danger" href="@Url.Action("Login", "Home")">
+                    <a class="nav-link text-danger" href="@Url.Action("LogOut", "Home")">
                         <i class="bi bi-box-arrow-right"></i> Logout
                     </a>
                 </li>
@@ -219,7 +233,7 @@
                 </span>
                 <div class="header-title">
                     <h5>@(ViewBag.PageTitle ?? "BookNest")</h5>
-                    <div class="header-breadcrumb"><i class="bi bi-house-door"></i>Home <i class="bi bi-chevron-right"></i>@(ViewBag.PageTitle ?? "Dashboard")</div>
+                    <div class="header-breadcrumb"><a class="text-reset text-decoration-none" href="@Url.Action("Dashboard", "Home")"><i class="bi bi-house-door"></i>Home</a> <i class="bi bi-chevron-right"></i>@(ViewBag.PageTitle ?? "Dashboard")</div>
                 </div>
                 <div class="header-spacer"></div>
                 @if (User.Identity?.IsAuthenticated == true)
@@ -232,8 +246,15 @@
                                 <span id="headerWaitlistNotificationCount" class="badge rounded-pill bg-danger d-none">0</span>
                             </a>
                         }
+                        @if (hasApprovals)
+                        {
+                            <a class="header-notice" href="@approvalPage" aria-label="Items waiting for approval">
+                                <i class="bi bi-bell"></i>
+                                <span id="reviewNotificationCount" class="badge rounded-pill bg-danger d-none">0</span>
+                            </a>
+                        }
                         <span class="user-avatar">@(string.IsNullOrEmpty(User.Identity.Name) ? "U" : User.Identity.Name[..1].ToUpperInvariant())</span>
-                        <span class="header-user-name">@User.Identity.Name <i class="bi bi-chevron-down ms-1"></i></span>
+                        <span class="header-user-name">@User.Identity.Name</span>
                     </div>
                 }
             </div>
@@ -253,9 +274,23 @@
                 <strong class="me-auto">BookNest</strong>
                 <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
-            <div class="toast-body">A waitlisted book is available. Open My Waitlist to accept your offer.</div>
+            <a class="toast-body d-block text-decoration-none text-reset" href="@Url.Action("Index", "Waitlist")">A waitlisted book is available. <span class="text-primary">Open My Waitlist to accept your offer.</span></a>
         </div>
     </div>
+
+    @if (hasApprovals)
+    {
+        <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+            <div id="reviewToast" class="toast" role="status" aria-live="polite" aria-atomic="true">
+                <div class="toast-header">
+                    <i class="bi bi-journal-richtext text-primary me-2"></i>
+                    <strong class="me-auto">BookNest</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <a class="toast-body d-block text-decoration-none text-reset" href="@approvalPage">@approvalText <span class="text-primary">Review it now.</span></a>
+            </div>
+        </div>
+    }
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
@@ -283,6 +318,26 @@
                 }
                 refreshWaitlistNotifications();
                 window.setInterval(refreshWaitlistNotifications, 15000);
+            </text>
+        }
+
+        @if (hasApprovals)
+        {
+            <text>
+                function refreshReviewNotifications() {
+                    $.get('@approvalCountUrl').done(function (count) {
+                        const pending = Number(count) || 0;
+                        $('#reviewNotificationCount').text(pending).toggleClass('d-none', pending === 0);
+                        // remembered across pages, so the popup shows only when something new arrives
+                        const seen = Number(sessionStorage.getItem('pendingBooks')) || 0;
+                        if (pending > seen) {
+                            bootstrap.Toast.getOrCreateInstance(document.getElementById('reviewToast')).show();
+                        }
+                        sessionStorage.setItem('pendingBooks', pending);
+                    });
+                }
+                refreshReviewNotifications();
+                window.setInterval(refreshReviewNotifications, 15000);
             </text>
         }
 

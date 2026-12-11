@@ -1,0 +1,78 @@
+@model List<BookNest.Models.PublicationSale>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.PageTitle = "Sales & Commission";
+    BookNest.Models.MarketplaceSetting setting = ViewBag.Setting;
+    var paid = Model.Where(s => s.Status == "Paid").ToList();
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form asp-action="Settings" method="post" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold" for="upiId">UPI ID buyers pay to</label>
+                <input id="upiId" name="upiId" class="form-control" maxlength="100" value="@setting.UpiId" placeholder="Leave empty for cash only" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="commissionPercent">Commission %</label>
+                <input id="commissionPercent" name="commissionPercent" type="number" min="0" max="100" step="0.01" class="form-control" value="@setting.CommissionPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" required />
+            </div>
+            <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Save</button></div>
+        </form>
+    </div>
+</div>
+
+<p class="fw-semibold">
+    Commission earned: ₹@paid.Sum(s => s.CommissionAmount).ToString("0.##") ·
+    Owed to authors: ₹@paid.Where(s => s.SettledAt == null).Sum(s => s.AuthorAmount).ToString("0.##")
+</p>
+
+@if (!Model.Any())
+{
+    <p>No purchases yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Book</th><th>Author</th><th>Buyer</th><th>Amount</th><th>Commission</th><th>Author share</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var sale in Model.OrderBy(s => s.Status == "Pending" ? 0 : s.Status == "Paid" && s.SettledAt == null ? 1 : 2))
+                {
+                    <tr>
+                        <td>@sale.Publication.Title</td>
+                        <td>@sale.Publication.AuthorUsername</td>
+                        <td>@sale.BuyerUsername</td>
+                        <td>₹@sale.Amount.ToString("0.##")</td>
+                        <td>₹@sale.CommissionAmount.ToString("0.##")</td>
+                        <td>₹@sale.AuthorAmount.ToString("0.##")</td>
+                        <td>@sale.PaymentMethod @sale.PaymentReference</td>
+                        <td>@(sale.Status == "Paid" ? (sale.SettledAt == null ? "Paid, author not settled" : "Settled") : sale.Status)</td>
+                        <td>
+                            @if (sale.Status == "Pending")
+                            {
+                                <form asp-action="ReviewPayment" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="saleId" value="@sale.PublicationSaleId" />
+                                    <button type="submit" name="received" value="true" class="btn btn-success btn-sm" onclick="return confirm('Confirm that the money was received?')">Confirm</button>
+                                    <button type="submit" name="received" value="false" class="btn btn-outline-danger btn-sm" onclick="return confirm('Reject this payment?')">Reject</button>
+                                </form>
+                            }
+                            else if (sale.Status == "Paid" && sale.SettledAt == null)
+                            {
+                                <form asp-action="Settle" method="post">
+                                    <input type="hidden" name="saleId" value="@sale.PublicationSaleId" />
+                                    <button type="submit" class="btn btn-primary btn-sm" onclick="return confirm('Have you paid the author?')">Mark settled</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

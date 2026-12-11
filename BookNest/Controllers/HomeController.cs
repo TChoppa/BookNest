@@ -1,8 +1,10 @@
+using BookNest.IServices;
 using BookNest.DTO;
 using BookNest.Interfaces;
 using BookNest.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
@@ -132,6 +134,13 @@ namespace BookNest.Controllers
             }
         }
         [HttpGet]
+        public async Task<IActionResult> LogOut()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login");
+        }
+        [HttpGet]
         public IActionResult ForgetPassword()
         {
             ViewBag.PageTitle = "ForgetPassword";
@@ -157,11 +166,15 @@ namespace BookNest.Controllers
 
         }
         [HttpGet]
-        public async Task<IActionResult> Dashboard()
+        [Authorize]
+        public async Task<IActionResult> Dashboard([FromServices] IPublicationService publicationService, [FromServices] ISalesService salesService)
         {
-            var userName = HttpContext.Session.GetString("UserName");
+            var userName = User.Identity!.Name!;
             ViewBag.UserName = userName;
-            var users = await _HomeService.GetDashboard(userName);         
+            var users = await _HomeService.GetDashboard(userName);
+            var isReviewer = User.IsInRole("Librarian") || User.IsInRole("Admin");
+            ViewBag.PublicationCounts = await publicationService.GetStatusCountsAsync(isReviewer ? null : userName);
+            ViewBag.Sales = await salesService.GetSummaryAsync(userName);         
             return View(users);
         }
         [HttpGet]

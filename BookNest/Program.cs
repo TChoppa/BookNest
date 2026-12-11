@@ -27,6 +27,8 @@ namespace BookNest
             builder.Services.AddScoped<IClubHostService, ClubHostService>();
             builder.Services.AddScoped<IClubHostRepository, ClubHostRepository>();
             builder.Services.AddScoped<IBookWaitlistService, BookWaitlistService>();
+            builder.Services.AddScoped<IPublicationService, PublicationService>();
+            builder.Services.AddScoped<ISalesService, SalesService>();
             builder.Services.AddOptions<WaitlistOptions>()
                 .Bind(builder.Configuration.GetSection("Waitlist"))
                 .Validate(options => options.OfferDurationHours > 0, "Waitlist offer duration must be greater than zero.")
@@ -41,7 +43,7 @@ namespace BookNest
                 .AddCookie(options =>
                 {
                     options.LoginPath = "/Home/Login";
-                    options.AccessDeniedPath = "/Home/LogOut";
+                    options.AccessDeniedPath = "/Home/Dashboard";
 
                     options.ExpireTimeSpan = TimeSpan.FromMinutes(30); // ⏱ 30 minutes
                     options.SlidingExpiration = true;                  // 🔁 extend on activity

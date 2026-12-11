@@ -48,6 +48,7 @@ namespace BookNest.Controllers
 
         // GET: /Order/GetAllOrders?page=1&pageSize=5&search=term
         [HttpGet]
+        [Authorize(Roles = "Librarian,Admin")]
         public async Task<IActionResult> GetAllOrders(int page = 1, int pageSize = 5, string? search = null)
         {
             //ar username = HttpContext.Session.GetString("UserName");
@@ -69,6 +70,7 @@ namespace BookNest.Controllers
         [HttpGet]
 
 
+        [Authorize(Roles = "Librarian,Admin")]
         public async Task<IActionResult> SearchOrders(string? search, int page = 1, int pageSize = 5)
         {
            // var username = HttpContext.Session.GetString("UserName");
@@ -148,6 +150,7 @@ namespace BookNest.Controllers
             return Ok(new { success = true, order = res });
         }
         [HttpGet]
+        [Authorize(Roles = "Librarian,Admin")]
         public async Task<IActionResult> GetOverdueNotClearedOrders(int page = 1, int pageSize = 10, string? search = null)
         {
             var (data, total) = await _orderService.GetOverdueNotClearedOrders(page, pageSize, search);
@@ -161,6 +164,7 @@ namespace BookNest.Controllers
             return View("GetAllOrders", data);
         }
         [HttpGet]
+        [Authorize(Roles = "Librarian,Admin")]
         public async Task<IActionResult> GetOverdueNotClearedOrdersData(int page = 1, int pageSize = 10, string? search = null)
         {
             var (data, total) = await _orderService.GetOverdueNotClearedOrders(page, pageSize, search);

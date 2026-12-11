@@ -1,0 +1,47 @@
+@model BookNest.DTO.PublicationSubmitDto
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.PageTitle = "Publish a Book";
+}
+
+<div class="card shadow-sm" style="max-width:720px;">
+    <div class="card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-semibold"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Price" class="form-label fw-semibold">Price (₹)</label>
+                <input asp-for="Price" type="number" step="0.01" min="1" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Cover" class="form-label fw-semibold"></label>
+                <input asp-for="Cover" type="file" accept=".jpg,.jpeg,.png" class="form-control" />
+                <span asp-validation-for="Cover" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Pdf" class="form-label fw-semibold"></label>
+                <input asp-for="Pdf" type="file" accept=".pdf" class="form-control" />
+                <span asp-validation-for="Pdf" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="OwnWork" class="form-check-input" />
+                <label asp-for="OwnWork" class="form-check-label">I confirm this book is my own work.</label>
+                <div><span asp-validation-for="OwnWork" class="text-danger small"></span></div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+                <button type="submit" class="btn btn-success">Submit for approval</button>
+            </div>
+        </form>
+    </div>
+</div>

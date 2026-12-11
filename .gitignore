@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# files uploaded for student publications
+BookNest/App_Data/
+BookNest/wwwroot/uploads/covers/

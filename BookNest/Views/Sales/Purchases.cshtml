@@ -1,0 +1,49 @@
+@model List<BookNest.Models.PublicationSale>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.PageTitle = "My Purchases";
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<div class="d-flex justify-content-end mb-3">
+    <a class="btn btn-outline-primary btn-sm" asp-controller="Publication" asp-action="Index">All Publications</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p>You haven't bought a book yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Book</th><th>Amount</th><th>Payment</th><th>Requested</th><th>Status</th><th>Download</th></tr></thead>
+            <tbody>
+                @foreach (var sale in Model)
+                {
+                    <tr>
+                        <td>@sale.Publication.Title</td>
+                        <td>₹@sale.Amount.ToString("0.##")</td>
+                        <td>@sale.PaymentMethod @sale.PaymentReference</td>
+                        <td>@sale.RequestedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <span class="badge @(sale.Status == "Paid" ? "bg-success" : sale.Status == "Rejected" ? "bg-danger" : "bg-warning text-dark")">
+                                @(sale.Status == "Pending" ? "Awaiting confirmation" : sale.Status)
+                            </span>
+                        </td>
+                        <td>
+                            @if (sale.Status == "Paid")
+                            {
+                                <a asp-controller="Publication" asp-action="Pdf" asp-route-id="@sale.PublicationId" target="_blank">Open PDF</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

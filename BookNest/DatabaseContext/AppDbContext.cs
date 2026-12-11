@@ -20,6 +20,9 @@
             public DbSet<ClubHostMember> ClubHostMembers { get; set; }
             public DbSet<ClubHostAttachment> ClubHostAttachments { get; set; }
             public DbSet<BookWaitlistEntry> BookWaitlistEntries { get; set; }
+            public DbSet<Publication> Publications { get; set; }
+            public DbSet<PublicationSale> PublicationSales { get; set; }
+            public DbSet<MarketplaceSetting> MarketplaceSettings { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -43,6 +46,12 @@
                     .WithMany(r => r.Attachments)
                     .HasForeignKey(a => a.RoomId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                // one live purchase per buyer and book (a rejected one can be retried)
+                modelBuilder.Entity<PublicationSale>()
+                    .HasIndex(sale => new { sale.PublicationId, sale.BuyerUsername })
+                    .IsUnique()
+                    .HasFilter("[Status] <> 'Rejected'");
 
                 modelBuilder.Entity<BookWaitlistEntry>()
                     .Property(entry => entry.Username)
