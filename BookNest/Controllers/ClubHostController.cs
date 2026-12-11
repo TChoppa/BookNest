@@ -1,5 +1,6 @@
 ﻿using BookNest.IServices;
 using BookNest.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,37 +18,41 @@ namespace BookNest.Controllers
         public async Task<IActionResult> Index()
         {
             var rooms = await _clubHostService.GetAllRooms();
+            ViewBag.MemberName = await _clubHostService.GetMemberName(User.Identity?.Name);
             return View(rooms);
         }
         [HttpGet]
+        [Authorize]
         public IActionResult Create()
         {
             return View();
         }
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Create(ClubHostRoom room)
         {
            if (room == null) 
                 return BadRequest("Room data is required.");
-            var username = HttpContext.Session.GetString("UserName");
+            var username = User.Identity!.Name!;
             await _clubHostService.CreateRoom(room, username);
             return RedirectToAction("Index");
         }
         [HttpPost]
-        public IActionResult JoinRoom(int roomId, string studentName)
+        [Authorize]
+        public async Task<IActionResult> JoinRoom(int roomId)
         {
-            if(roomId <= 0 || studentName == null
-                || string.IsNullOrEmpty(studentName))
-            {
-                return BadRequest(new { success = false, message = "Invalid room ID or student name" });
-            }
-            var member = _clubHostService.JoinMember(roomId, studentName);
-            if (member == null)
-                return Unauthorized(new { success = false ,message = "Unable to join room. Please check the room ID and try again." });
-            return Ok(new { success = true, roomId = roomId, studentName = studentName , message="Added member Successfully"});
+            var memberName = await _clubHostService.JoinMember(roomId, User.Identity!.Name!);
+            if (memberName == null)
+                return BadRequest(new { success = false, message = "You can join only once, before the room starts." });
+            return Ok(new { success = true, roomId, studentName = memberName });
         }
+        [HttpPost]
+        [Authorize]
         public async Task<IActionResult> UploadFile(List<IFormFile> files, int roomId)
         {
+            if (!await _clubHostService.CanUpload(roomId, User.Identity!.Name!))
+                return StatusCode(403, new { success = false, message = "Only participants can attach files while the room is ongoing." });
+
             var uploadedFiles = new List<object>();
 
             foreach (var file in files)
@@ -68,7 +73,7 @@ namespace BookNest.Controllers
                     RoomId = roomId,
                     FilePath = dbPath,
                     FileName = file.FileName,
-                    UploadedBy = HttpContext.Session.GetString("UserName") ?? "Unknown",
+                    UploadedBy = User.Identity.Name!,
                     UploadedAt = DateTime.UtcNow
                 };
 

@@ -124,7 +124,7 @@ namespace BookNest.Controllers
                 var userName = HttpContext.Session.GetString("UserName");
                 ViewBag.UserName = userName;
 
-                return Ok(new { success = true, message = loginResult.Message, redirectUrl = Url.Action("Index", "CartControllercs") });
+                return Ok(new { success = true, message = loginResult.Message, redirectUrl = Url.Action("Dashboard", "Home") });
             }
             catch (Exception ex)
             {

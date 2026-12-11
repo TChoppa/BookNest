@@ -271,7 +271,7 @@
                 success: function (response) {
                     if (response.success) {
                         alert(response.message);
-                        window.location.href = '@Url.Action("Year1", "Books")';
+                        window.location.href = response.redirectUrl;
                         // Keep loading until redirect completes
                     } else {
                         // Reset button on failure

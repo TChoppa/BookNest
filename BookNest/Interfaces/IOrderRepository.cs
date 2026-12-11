@@ -16,6 +16,7 @@ namespace BookNest.Interfaces
         public Task<OrderItem> GetOrderItemById(int orderItemId);
         public Task<Order> GetOrderById(int orderId);
         public Task DeleteOrderItem(int orderItemId);
+        public Task<List<int>> DeleteAllOrders();
         public  Task<Order> UpdateOrder(Order order);
         public Task UpdateOrderItem(OrderItem orderItem);
         public Task<(List<(OrderItem oi, Order o)> data, int totalCount)>

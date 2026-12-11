@@ -13,7 +13,7 @@
                 <!-- Name -->
                 <div class="mb-3">
                     <label asp-for="Name" class="form-label fw-semibold">Name (Creator)</label>
-                    <input asp-for="Name" class="form-control" placeholder="Enter your name" id="Name" />
+                    <input asp-for="Name" class="form-control bg-light" value="@User.Identity?.Name" id="Name" readonly />
                     <div class="invalid-feedback" id="Name-error">Name is required.</div>
                 </div>
 

@@ -79,10 +79,12 @@ namespace BookNest.Repositories
                 try
                 {
                     var book = await _dbContext.Books.Where(x => x.BookId == item.BookId).FirstOrDefaultAsync();
-                    if (book == null) return;
-                    book.AvailableQuantity += item.Quantity;
-                    _dbContext.Books.Update(book);
-                    await _dbContext.SaveChangesAsync();
+                    // returned copies are already back in stock, so don't add them twice
+                    if (book != null && item.ReturnStatus != "Returned")
+                    {
+                        book.AvailableQuantity += item.Quantity;
+                        await _dbContext.SaveChangesAsync();
+                    }
 
                     var orderId = item.OrderId;
                     _dbContext.OrderItems.Remove(item);
@@ -108,6 +110,24 @@ namespace BookNest.Repositories
                     throw;
                 }
             }
+        }
+
+        public async Task<List<int>> DeleteAllOrders()
+        {
+            var items = await _dbContext.OrderItems.ToListAsync();
+            var outstanding = items.Where(i => i.ReturnStatus != "Returned").ToList();
+            var bookIds = outstanding.Select(i => i.BookId).Distinct().ToList();
+            var books = await _dbContext.Books.Where(b => bookIds.Contains(b.BookId)).ToListAsync();
+
+            foreach (var book in books)
+                book.AvailableQuantity += outstanding.Where(i => i.BookId == book.BookId).Sum(i => i.Quantity);
+
+            _dbContext.OrderItems.RemoveRange(items);
+            _dbContext.Orders.RemoveRange(await _dbContext.Orders.ToListAsync());
+
+            // a single SaveChanges runs in one transaction
+            await _dbContext.SaveChangesAsync();
+            return bookIds;
         }
 
         public async Task<(List<(OrderItem oi, Order o)> data, int totalCount)>

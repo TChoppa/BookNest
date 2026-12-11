@@ -6,7 +6,9 @@ namespace BookNest.IServices
     {
         public Task CreateRoom(ClubHostRoom room, string username);
         public Task<List<ClubHostRoom>> GetAllRooms();
-        public  Task<ClubHostMember> JoinMember(int roomId, string ParticipantName);
+        public  Task<string?> JoinMember(int roomId, string username);
         public  Task AddAttachment(ClubHostAttachment attachment);
+        public Task<string?> GetMemberName(string? username);
+        public Task<bool> CanUpload(int roomId, string username);
     }
 }

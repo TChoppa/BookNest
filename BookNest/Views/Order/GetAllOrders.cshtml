@@ -3,6 +3,9 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 @model List<BookNest.DTO.OrderIItemDTO>
+@{
+    var isAdmin = User.IsInRole("Admin");
+}
 
 <style>
     /* Toggle styles */
@@ -41,7 +44,17 @@
 
 <h2>@ViewData["Title"]</h2>
 
-<div class="d-flex justify-content-end mb-3">
+<div class="d-flex justify-content-end gap-2 mb-3">
+    @if (isAdmin)
+    {
+        @Html.AntiForgeryToken()
+        if ((string?)ViewBag.ViewType == "all" && Model != null && Model.Any())
+        {
+            <button id="deleteAllBtn" type="button" class="btn btn-danger btn-sm me-auto">
+                <i class="bi bi-trash"></i> Delete All
+            </button>
+        }
+    }
     <input id="orderSearch" type="search" class="form-control form-control-sm" style="max-width:320px;"
            placeholder="Search username or order code..." value="@(ViewBag.Search ?? String.Empty)" />
 </div>
@@ -67,6 +80,10 @@ else
                 <th>Fine Amount</th>
                 <th>Action</th>
                 <th>Return Status</th>
+                @if (isAdmin)
+                {
+                    <th>Delete</th>
+                }
             </tr>
         </thead>
         <tbody id="ordersTbody">
@@ -144,6 +161,14 @@ else
                             <span class="badge bg-secondary">NA</span>
                         }
                     </td>
+                    @if (isAdmin)
+                    {
+                        <td>
+                            <button type="button" class="btn btn-outline-danger btn-sm delete-order" data-id="@order.OrderItemId" aria-label="Delete record">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>
@@ -176,6 +201,8 @@ else
         let currentPage = @(page);
         const pageSize = @(pageSize);
         var isUserView = @(((bool?)(ViewBag.IsUserView) == true).ToString().ToLower());
+
+        const isAdmin = @(isAdmin.ToString().ToLower());
 
         function pad(n){ return n<10 ? '0'+n : n }
         function fmt(dt){
@@ -281,6 +308,8 @@ else
                     ${returnStatusBadge}
                 </td>
 
+                ${isAdmin ? `<td><button type="button" class="btn btn-outline-danger btn-sm delete-order" data-id="${orderItemId}" aria-label="Delete record"><i class="bi bi-trash"></i></button></td>` : ''}
+
             </tr>`;
 
         }).join('');
@@ -357,6 +386,39 @@ else
         });
         document.getElementById('nextBtn')?.addEventListener('click', ()=> {
             fetchData(input?input.value:'', currentPage+1);
+        });
+
+        // Admin-only delete (the server enforces the role as well)
+        function confirmDelete(text, url, data, onDeleted) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: text,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: 'Delete'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+                data.__RequestVerificationToken = $('input[name="__RequestVerificationToken"]').val();
+                $.post(url, data)
+                    .done(onDeleted)
+                    .fail(function () { Swal.fire('Error', 'Unable to delete.', 'error'); });
+            });
+        }
+
+        $(document).on("click", ".delete-order", function () {
+            confirmDelete('This record will be permanently deleted.',
+                '/Order/AdminDeleteOrderItem', { orderItemId: $(this).data("id") },
+                function () {
+                    const page = tbody.rows.length === 1 && currentPage > 1 ? currentPage - 1 : currentPage;
+                    fetchData(input ? input.value : '', page);
+                });
+        });
+
+        $('#deleteAllBtn').on("click", function () {
+            confirmDelete('Every order record of every user will be permanently deleted, not just this page or search.',
+                '/Order/AdminDeleteAllOrders', {},
+                function () { location.reload(); });
         });
 
         // Toggle change

@@ -102,6 +102,26 @@ namespace BookNest.Controllers
             return Ok(new { success = true });
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdminDeleteOrderItem(int orderItemId)
+        {
+            var ok = await _orderService.DeleteOrderItemAsAdmin(orderItemId);
+            if (!ok)
+                return NotFound(new { success = false, message = "Order record not found" });
+            return Ok(new { success = true });
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdminDeleteAllOrders()
+        {
+            await _orderService.DeleteAllOrders();
+            return Ok(new { success = true });
+        }
+
+        [HttpPost]
         [Authorize(Roles = "Librarian,Admin")]
         public async Task<IActionResult> UpdateOrderStatus(int orderItemId)
         {

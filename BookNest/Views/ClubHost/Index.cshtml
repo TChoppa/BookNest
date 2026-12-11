@@ -23,6 +23,8 @@
 <div class="row">
     @foreach (var room in Model)
     {
+        string? memberName = ViewBag.MemberName;
+        var isMember = memberName != null && room.Members.Any(m => string.Equals(m.Name, memberName, StringComparison.OrdinalIgnoreCase));
         <div class="col-12 col-md-6 col-lg-4 mb-4">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
@@ -43,9 +45,13 @@
 
                     <div class="mt-3">
                         <h6>Attachments</h6>
-                        @if (room.isActive == "Ongoing")
+                        @if (room.isActive == "Ongoing" && isMember)
                         {
                             <input type="file" class="form-control upload-file mb-2" data-roomid="@room.Id" multiple />
+                        }
+                        else if (room.isActive == "Ongoing")
+                        {
+                            <p class="text-muted small">Only participants can attach files.</p>
                         }
                         <div id="files-@room.Id">
                             @{
@@ -72,8 +78,8 @@
                     </div>
                 </div>
                 <div class="card-footer bg-transparent">
-                    <button class="btn btn-primary w-100 join-btn" data-id="@room.Id" @(room.isActive == "NotStarted" ? "" : "disabled")>
-                        Join Room
+                    <button class="btn btn-primary w-100 join-btn" data-id="@room.Id" disabled="@(room.isActive != "NotStarted" || isMember)">
+                        @(isMember ? "Joined" : "Join Room")
                     </button>
                 </div>
             </div>
@@ -84,16 +90,15 @@
 @section Scripts {
     <script>
         $(".join-btn").click(function() {
-            var roomId = $(this).data("id");
-            var studentName = prompt("Enter your name:");
-            if(studentName){
-                $.post("/ClubHost/JoinRoom", { roomId: roomId, studentName: studentName }, function(response) {
-                    if(response.success){
-                        $("#members-" + response.roomId).append("<li>👤 " + response.studentName + "</li>");
-                        alert(response.studentName + " joined successfully!");
-                    }
+            var button = $(this);
+            $.post("/ClubHost/JoinRoom", { roomId: button.data("id") })
+                .done(function(response) {
+                    $("#members-" + response.roomId).append($("<li>").text("👤 " + response.studentName));
+                    button.prop("disabled", true).text("Joined");
+                })
+                .fail(function(xhr) {
+                    alert((xhr.responseJSON && xhr.responseJSON.message) || "Unable to join the room.");
                 });
-            }
         });
 
         $(document).on("change", ".upload-file", function () {
@@ -121,6 +126,9 @@
                                     </a>`;
                         $("#files-" + roomId).append(html);
                     });
+                },
+                error: function (xhr) {
+                    alert((xhr.responseJSON && xhr.responseJSON.message) || "Unable to upload the file.");
                 }
             });
         });

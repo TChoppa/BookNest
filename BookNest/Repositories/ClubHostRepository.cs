@@ -54,6 +54,11 @@ namespace BookNest.Repositories
         .ToList();
             return orderedRooms;
         }
+        public async Task<ClubHostRoom?> GetRoomById(int roomId)
+        {
+            return await _dbContext.ClubHostRooms.Include(r => r.Members)
+                .FirstOrDefaultAsync(r => r.Id == roomId);
+        }
         public async Task AddMember(ClubHostMember member)
         {
             await _dbContext.ClubHostMembers.AddAsync(member);

@@ -15,6 +15,9 @@ namespace BookNest.IServices
         public Task<(List<OrderIItemDTO> orders, int totalCount)> GetOrderItemsByUsername(string username, int page, int pageSize, string? search);
         // delete an order item belonging to a specific user
         public Task<bool> DeleteOrderItemForUser(string username, int orderItemId);
+        // admin-only deletes
+        public Task<bool> DeleteOrderItemAsAdmin(int orderItemId);
+        public Task DeleteAllOrders();
         public Task<UpdateOrderDTO> UpdateOrderStatus(int orderItemId);
 
         public Task<UpdateOrderDTO> UpdateReturnOrderStatus(int orderItemId, decimal fineAmount);

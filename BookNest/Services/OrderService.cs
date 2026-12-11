@@ -285,6 +285,26 @@ namespace BookNest.Services
             return true;
         }
 
+        public async Task<bool> DeleteOrderItemAsAdmin(int orderItemId)
+        {
+            var item = await _orderRepo.GetOrderItemById(orderItemId);
+            if (item == null)
+                return false;
+
+            var restoresStock = item.ReturnStatus != "Returned";
+            await _orderRepo.DeleteOrderItem(orderItemId);
+            if (restoresStock)
+                await _waitlistService.OfferAvailableCopiesAsync(item.BookId);
+            return true;
+        }
+
+        public async Task DeleteAllOrders()
+        {
+            var restockedBookIds = await _orderRepo.DeleteAllOrders();
+            foreach (var bookId in restockedBookIds)
+                await _waitlistService.OfferAvailableCopiesAsync(bookId);
+        }
+
         public async Task<(List<OrderIItemDTO> orders, int totalCount)> GetOrderItemsByUsername(
        string username, int page, int pageSize, string? search)
         {
