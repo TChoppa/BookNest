@@ -49,7 +49,7 @@
     .metric-ongoing { background: #15ac73; }
     .metric-starting { background: #ffb100; }
     .metric-expired { background: #e93838; }
-    .overdue-card { margin-bottom: 22px; }
+    .overdue-card { margin-top: 22px; }
     .fine-summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; padding: 20px 24px; color: #812525; text-decoration: none; background: linear-gradient(110deg, #fff, #fff0ef); border-color: #f4cdca; }
     .fine-summary:hover { color: #812525; transform: translateY(-1px); box-shadow: 0 14px 30px rgba(120, 45, 45, .13); }
     .fine-summary-label { display: flex; align-items: center; gap: 14px; }
@@ -135,6 +135,39 @@
         </a>
     }
 
+    <div class="dashboard-bottom">
+        <section class="dashboard-card">
+            <div class="dashboard-card-head">
+                <h2 class="dashboard-card-title"><i class="bi bi-box"></i>@(User.IsInRole("Librarian") ? "Total Orders" : "Orders")</h2>
+                @if (User.IsInRole("Librarian"))
+                {
+                    <a class="dashboard-outline-link" href="@Url.Action("GetAllOrders", "Order")">View Orders <i class="bi bi-arrow-right"></i></a>
+                }
+                else
+                {
+                    <a class="dashboard-outline-link" href="@Url.Action("GetOrderByUsername", "Order")">View Orders <i class="bi bi-arrow-right"></i></a>
+                }
+            </div>
+            <div class="metric-list">
+                <div class="metric"><span class="metric-icon metric-pending"><i class="bi bi-clock-history"></i></span><strong class="metric-count">@Model.PendingOrders</strong><span class="metric-label">Pending</span></div>
+                <div class="metric"><span class="metric-icon metric-approved"><i class="bi bi-check-lg"></i></span><strong class="metric-count">@Model.ApprovedRecords</strong><span class="metric-label">Approved</span></div>
+                <div class="metric"><span class="metric-icon metric-cleared"><i class="bi bi-check-lg"></i></span><strong class="metric-count">@Model.ClearedRecords</strong><span class="metric-label">Cleared</span></div>
+            </div>
+        </section>
+
+        <section class="dashboard-card">
+            <div class="dashboard-card-head">
+                <h2 class="dashboard-card-title"><i class="bi bi-people-fill"></i>ClubHost</h2>
+                <a class="dashboard-outline-link" href="@Url.Action("Index", "ClubHost")">Explore <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="metric-list">
+                <div class="metric"><span class="metric-icon metric-ongoing"><i class="bi bi-play-fill"></i></span><strong class="metric-count">@Model.CLubHostOngoingCount</strong><span class="metric-label">Ongoing</span></div>
+                <div class="metric"><span class="metric-icon metric-starting"><i class="bi bi-pause-fill"></i></span><strong class="metric-count">@Model.CLubHostNotYetStartedCount</strong><span class="metric-label">Not Started</span></div>
+                <div class="metric"><span class="metric-icon metric-expired"><i class="bi bi-stop-fill"></i></span><strong class="metric-count">@Model.CLubHostExpiredCount</strong><span class="metric-label">Expired</span></div>
+            </div>
+        </section>
+    </div>
+
     @{
         var publicationCounts = (Dictionary<string, int>)ViewBag.PublicationCounts;
         var isReviewer = User.IsInRole("Librarian") || User.IsInRole("Admin");
@@ -194,39 +227,6 @@
             </div>
         </section>
     }
-
-    <div class="dashboard-bottom">
-        <section class="dashboard-card">
-            <div class="dashboard-card-head">
-                <h2 class="dashboard-card-title"><i class="bi bi-box"></i>@(User.IsInRole("Librarian") ? "Total Orders" : "Orders")</h2>
-                @if (User.IsInRole("Librarian"))
-                {
-                    <a class="dashboard-outline-link" href="@Url.Action("GetAllOrders", "Order")">View Orders <i class="bi bi-arrow-right"></i></a>
-                }
-                else
-                {
-                    <a class="dashboard-outline-link" href="@Url.Action("GetOrderByUsername", "Order")">View Orders <i class="bi bi-arrow-right"></i></a>
-                }
-            </div>
-            <div class="metric-list">
-                <div class="metric"><span class="metric-icon metric-pending"><i class="bi bi-clock-history"></i></span><strong class="metric-count">@Model.PendingOrders</strong><span class="metric-label">Pending</span></div>
-                <div class="metric"><span class="metric-icon metric-approved"><i class="bi bi-check-lg"></i></span><strong class="metric-count">@Model.ApprovedRecords</strong><span class="metric-label">Approved</span></div>
-                <div class="metric"><span class="metric-icon metric-cleared"><i class="bi bi-check-lg"></i></span><strong class="metric-count">@Model.ClearedRecords</strong><span class="metric-label">Cleared</span></div>
-            </div>
-        </section>
-
-        <section class="dashboard-card">
-            <div class="dashboard-card-head">
-                <h2 class="dashboard-card-title"><i class="bi bi-people-fill"></i>ClubHost</h2>
-                <a class="dashboard-outline-link" href="@Url.Action("Index", "ClubHost")">Explore <i class="bi bi-arrow-right"></i></a>
-            </div>
-            <div class="metric-list">
-                <div class="metric"><span class="metric-icon metric-ongoing"><i class="bi bi-play-fill"></i></span><strong class="metric-count">@Model.CLubHostOngoingCount</strong><span class="metric-label">Ongoing</span></div>
-                <div class="metric"><span class="metric-icon metric-starting"><i class="bi bi-pause-fill"></i></span><strong class="metric-count">@Model.CLubHostNotYetStartedCount</strong><span class="metric-label">Not Started</span></div>
-                <div class="metric"><span class="metric-icon metric-expired"><i class="bi bi-stop-fill"></i></span><strong class="metric-count">@Model.CLubHostExpiredCount</strong><span class="metric-label">Expired</span></div>
-            </div>
-        </section>
-    </div>
 
     @if (User.IsInRole("Librarian") && Model.UserFineSummaries.Any())
     {

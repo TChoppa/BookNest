@@ -16,7 +16,7 @@
 
 @if (!Model.Any())
 {
-    <p>You haven't submitted a book yet.</p>
+    <div class="empty-card">You haven't submitted a book yet.</div>
 }
 else
 {
@@ -31,7 +31,7 @@ else
                         <td>@book.Title</td>
                         <td>₹@book.Price.ToString("0.##")</td>
                         <td>
-                            <span class="badge @(book.Status == "Approved" ? "bg-success" : book.Status == "Rejected" ? "bg-danger" : "bg-warning text-dark")">@book.Status</span>
+                            <span class="badge @(book.Status == "Approved" ? "bg-success" : book.Status == "Rejected" ? "bg-danger" : book.Status == "Removed" ? "bg-secondary" : "bg-warning text-dark")">@book.Status</span>
                             @if (book.RejectionReason != null)
                             {
                                 <div class="small text-muted">@book.RejectionReason</div>

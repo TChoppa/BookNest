@@ -30,9 +30,19 @@
     }
 </div>
 
+@if (User.IsInRole("Admin") && TempData["Message"] is string message)
+{
+    <div class="alert alert-info">@message</div>
+}
+
+@if (User.IsInRole("Admin") && Model.Any())
+{
+    <partial name="_BulkDelete" model='(Url.Action("Publications", "AdminDelete")!, "Books people have paid for are only removed from the shop.")' />
+}
+
 @if (!Model.Any())
 {
-    <p>No student books have been published yet.</p>
+    <div class="empty-card">No student books have been published yet.</div>
 }
 
 <div class="row g-3">
@@ -42,6 +52,11 @@
             <div class="card h-100 shadow-sm">
                 <img src="@book.CoverImageUrl" class="card-img-top" alt="@book.Title" style="height:220px;object-fit:cover;" />
                 <div class="card-body">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <input type="checkbox" class="form-check-input bulk-item float-end" name="ids" value="@book.PublicationId" form="bulkForm" aria-label="Select book" />
+                        <span class="badge bg-secondary mb-2">@book.Status</span>
+                    }
                     <h5 class="card-title">@book.Title</h5>
                     <p class="text-muted small mb-2">by @book.AuthorUsername</p>
                     <p class="small">@book.Description</p>

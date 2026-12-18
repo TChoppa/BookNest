@@ -50,7 +50,7 @@
 
 @if (Model == null || !Model.Any())
 {
-    <p>No orders found.</p>
+    <div class="empty-card">No orders found.</div>
 }
 else
 {
@@ -258,6 +258,11 @@ else
         const tbody = document.getElementById('ordersTbody');
 
         if(!tbody) return;
+
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="20" class="border-0"><div class="empty-card">No orders found.</div></td></tr>';
+            return;
+        }
 
         tbody.innerHTML = items.map(o => {
 

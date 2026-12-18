@@ -381,7 +381,7 @@
                         </div>`;
                     });
 
-                    $("#imageRow").html(html);
+                    $("#imageRow").html(html || '<div class="col-12"><div class="empty-card">No books available.</div></div>');
 
                     // After DOM insertion apply availability rules
                     $(".cart-controls").each(function () {

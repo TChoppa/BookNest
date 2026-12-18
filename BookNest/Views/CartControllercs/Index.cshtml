@@ -19,19 +19,6 @@
         border-radius: 10px;
     }
 
-    .academic-title-card {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 14px 20px;
-        width: 90%;
-        max-width: 420px;
-        margin: 228px auto;
-        background: #ffffff;
-        border: 1.5px solid #dbeafe;
-        box-shadow: 0 6px 15px rgba(79, 70, 229, 0.08);
-    }
-
     .compact-row {
         min-height: 90px; /* controls overall height */
     }
@@ -173,8 +160,7 @@
     }
     else
     {
-        <div class="card academic-title-card text-center"> 
-            <h4 class="mb-0 fw-bold">Your cart is empty</h4> </div>
+        <div class="empty-card academic-title-card">Your cart is empty</div>
     }
 </div>
 <!-- Single modal outside loop -->
@@ -226,9 +212,7 @@
         function EmptyCardcard() {
             if ($("#cartContainer .academic-title-card").length === 0) {
                 const emptyCard = `
-                    <div class="card academic-title-card text-center">
-                        <h4 class="mb-0 fw-bold">Your cart is empty</h4>
-                    </div>`;
+                    <div class="empty-card academic-title-card">Your cart is empty</div>`;
                 $("#cartContainer").append(emptyCard);
             }
         }        

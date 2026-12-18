@@ -105,6 +105,25 @@ namespace BookNest.Services
                           }).ToListAsync();
         }
 
+        public async Task<List<BookWaitlistEntryDto>> GetAllEntriesAsync()
+        {
+            await ProcessExpiredOffersAsync();
+
+            return await (from entry in _dbContext.BookWaitlistEntries.AsNoTracking()
+                          join book in _dbContext.Books.AsNoTracking() on entry.BookId equals book.BookId
+                          orderby entry.JoinedAt descending
+                          select new BookWaitlistEntryDto
+                          {
+                              WaitlistId = entry.WaitlistId,
+                              BookId = entry.BookId,
+                              Username = entry.Username,
+                              Title = book.Title,
+                              Status = entry.Status,
+                              JoinedAt = entry.JoinedAt,
+                              ExpiresAt = entry.ExpiresAt
+                          }).ToListAsync();
+        }
+
         public async Task<bool> AcceptOfferAsync(string username, int waitlistId)
         {
             await ProcessExpiredOffersAsync();

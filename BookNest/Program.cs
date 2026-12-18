@@ -29,6 +29,7 @@ namespace BookNest
             builder.Services.AddScoped<IBookWaitlistService, BookWaitlistService>();
             builder.Services.AddScoped<IPublicationService, PublicationService>();
             builder.Services.AddScoped<ISalesService, SalesService>();
+            builder.Services.AddScoped<AdminDeleteService>();
             builder.Services.AddOptions<WaitlistOptions>()
                 .Bind(builder.Configuration.GetSection("Waitlist"))
                 .Validate(options => options.OfferDurationHours > 0, "Waitlist offer duration must be greater than zero.")
@@ -49,6 +50,7 @@ namespace BookNest
                     options.SlidingExpiration = true;                  // 🔁 extend on activity
                 });
             var app = builder.Build();
+            FirstAdminSetup.Run(app.Services, app.Configuration);
             app.UseSession();
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

@@ -32,19 +32,25 @@
     Owed to authors: ₹@paid.Where(s => s.SettledAt == null).Sum(s => s.AuthorAmount).ToString("0.##")
 </p>
 
+@if (User.IsInRole("Admin") && Model.Any())
+{
+    <partial name="_BulkDelete" model='(Url.Action("Sales", "AdminDelete")!, "Buyers lose access to those PDFs and commission totals change.")' />
+}
+
 @if (!Model.Any())
 {
-    <p>No purchases yet.</p>
+    <div class="empty-card">No purchases yet.</div>
 }
 else
 {
     <div class="table-responsive">
         <table class="table align-middle">
-            <thead><tr><th>Book</th><th>Author</th><th>Buyer</th><th>Amount</th><th>Commission</th><th>Author share</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th></th><th>Book</th><th>Author</th><th>Buyer</th><th>Amount</th><th>Commission</th><th>Author share</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
             <tbody>
                 @foreach (var sale in Model.OrderBy(s => s.Status == "Pending" ? 0 : s.Status == "Paid" && s.SettledAt == null ? 1 : 2))
                 {
                     <tr>
+                        <td><input type="checkbox" class="form-check-input bulk-item" name="ids" value="@sale.PublicationSaleId" form="bulkForm" aria-label="Select sale" /></td>
                         <td>@sale.Publication.Title</td>
                         <td>@sale.Publication.AuthorUsername</td>
                         <td>@sale.BuyerUsername</td>

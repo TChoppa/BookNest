@@ -30,7 +30,7 @@ namespace BookNest.DTO
         [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be between 6 and 100 characters.")]
         public string Password { get; set; } = string.Empty;
 
-        [Range(1, 4, ErrorMessage = "Select a valid role.")]
+        [Range(1, 2, ErrorMessage = "You can register only as Student or Faculty.")]
         public int Fk_RoleId { get; set; }
     }
 }

@@ -5,7 +5,7 @@
 
 ## Project summary
 
-BookNest is a role-based library and student collaboration web application. The original delivery estimate was organized into six one-week phases. The first four phases are complete. The buy-and-sell freelance marketplace has not started, and final polishing and client installation remain.
+BookNest is a role-based library and student collaboration web application. The original delivery estimate was organized into six one-week phases. The first five phases are complete, including the student publications marketplace. Final polishing and client installation remain.
 
 | Phase | Scope | Estimate | Status |
 |---|---|---:|---|
@@ -13,11 +13,11 @@ BookNest is a role-based library and student collaboration web application. The 
 | 2 | Orders, cart, and dashboard | 1 week | Complete |
 | 3 | ClubHost | 1 week | Complete |
 | 4 | Waitlist and notifications | 1 week | Complete |
-| 5 | Freelance marketplace: buying and selling | 1 week | Not started; start when agreed with the client |
+| 5 | Student publications marketplace: buying and selling | 1 week | Complete |
 | 6 | Polishing, final checks, and client installation | 1 week | Pending |
-| **Total** |  | **6 weeks** | **Four phases complete; two phases pending** |
+| **Total** |  | **6 weeks** | **Five phases complete; one phase pending** |
 
-The remaining estimate is approximately two weeks if the marketplace is included in the agreed scope and the client environment and feedback are available on time. If the marketplace is deferred, the final polishing and installation phase can be planned separately. Dates should be agreed after confirming the marketplace requirements and installation environment.
+The remaining estimate is approximately one week, provided the client environment and feedback are available on time.
 
 ## Completed application flow
 
@@ -51,11 +51,18 @@ The remaining estimate is approximately two weeks if the marketplace is included
 5. A librarian records physical collection. The collected book is recorded through the normal order workflow.
 6. Students can view or cancel eligible waitlist entries.
 
+### 5. Student publications marketplace
+
+1. A student submits their own book with a title, description, price, cover image, and PDF.
+2. A librarian is notified, reviews the PDF, and approves or rejects it with a reason.
+3. Students and faculty browse approved books and send a purchase request, paying by cash or UPI outside the application.
+4. An administrator confirms the payment, after which the buyer can open the PDF.
+5. The application records the commission (10% by default, adjustable by the administrator) and the author's share.
+6. The administrator pays the author outside the application and marks the sale settled.
+
+Online payment is not included.
+
 ## Pending work
-
-### Phase 5 — Buy-and-sell freelance marketplace (estimated 1 week)
-
-This feature has not started. The estimate is provisional until the client confirms the desired buyer and seller journeys, listing details, communication or order process, and any payment or moderation requirements. Payment handling is not assumed to be included unless explicitly agreed.
 
 ### Phase 6 — Polishing and client installation (estimated 1 week)
 
@@ -81,6 +88,6 @@ The installation estimate assumes the client provides the required hosting or se
 
 - The estimates are phase-level development estimates, not fixed calendar dates.
 - Each phase assumes timely review and acceptance of its deliverables.
-- The freelance marketplace remains outside completed scope until its implementation and acceptance are finished.
+- Marketplace payments are handled manually; online payment would be a separate scope item.
 - Final installation depends on the target environment being available and compatible with the application configuration.
 - Any new requirements discovered during client review should be assessed for schedule impact before being added.

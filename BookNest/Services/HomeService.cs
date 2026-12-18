@@ -84,6 +84,12 @@ namespace BookNest.Services
                 {
                     return PasswordChange.UserNotFound;
                 }
+                // there's no identity check here, so staff accounts can't be reset this way
+                var role = await _repo.GetAllRoles(user.Fk_RoleId);
+                if (role?.Name != "Student" && role?.Name != "Faculty")
+                {
+                    return PasswordChange.NotAllowed;
+                }
                 if (dto.NewPassword != dto.ConfirmPassword)
                 {
                     return PasswordChange.PasswordMismatch;

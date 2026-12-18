@@ -25,7 +25,9 @@ namespace BookNest.Controllers
             // latest request per book decides which button is shown
             ViewBag.MyPurchases = purchases.GroupBy(s => s.PublicationId)
                 .ToDictionary(group => group.Key, group => group.First().Status);
-            return View(await _publicationService.GetApprovedAsync());
+            return View(User.IsInRole("Admin")
+                ? await _publicationService.GetAllAsync()
+                : await _publicationService.GetApprovedAsync());
         }
 
         [Authorize(Roles = "Student")]

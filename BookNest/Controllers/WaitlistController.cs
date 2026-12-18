@@ -17,6 +17,13 @@ namespace BookNest.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
+            if (User.IsInRole("Admin"))
+            {
+                ViewBag.IsLibrarian = true; // same columns as the librarian
+                ViewBag.PageTitle = "Waitlist";
+                return View(await _waitlistService.GetAllEntriesAsync());
+            }
+
             if (User.IsInRole("Librarian"))
             {
                 ViewBag.IsLibrarian = true;

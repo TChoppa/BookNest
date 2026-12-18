@@ -68,7 +68,9 @@ namespace BookNest.Controllers
             {
                 var fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
 
-                var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads", fileName);
+                var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+                Directory.CreateDirectory(uploadDir);
+                var path = Path.Combine(uploadDir, fileName);
 
                 using (var stream = new FileStream(path, FileMode.Create))
                 {

@@ -59,9 +59,14 @@
            placeholder="Search username or order code..." value="@(ViewBag.Search ?? String.Empty)" />
 </div>
 
+@if (User.IsInRole("Admin") && Model != null && Model.Any())
+{
+    <partial name="_BulkDelete" model='(Url.Action("Orders", "AdminDelete")!, "Book stock is adjusted automatically.")' />
+}
+
 @if (Model == null || !Model.Any())
 {
-    <p>No orders found.</p>
+    <div class="empty-card">No orders found.</div>
 }
 else
 {
@@ -164,6 +169,7 @@ else
                     @if (isAdmin)
                     {
                         <td>
+                            <input type="checkbox" class="form-check-input bulk-item me-2" name="ids" value="@order.OrderItemId" form="bulkForm" aria-label="Select record" />
                             <button type="button" class="btn btn-outline-danger btn-sm delete-order" data-id="@order.OrderItemId" aria-label="Delete record">
                                 <i class="bi bi-trash"></i>
                             </button>
@@ -212,6 +218,11 @@ else
         }
             function renderRows(items){
         if(!tbody) return;
+
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="20" class="border-0"><div class="empty-card">No orders found.</div></td></tr>';
+            return;
+        }
 
         tbody.innerHTML = items.map(o=>{
 
@@ -308,7 +319,7 @@ else
                     ${returnStatusBadge}
                 </td>
 
-                ${isAdmin ? `<td><button type="button" class="btn btn-outline-danger btn-sm delete-order" data-id="${orderItemId}" aria-label="Delete record"><i class="bi bi-trash"></i></button></td>` : ''}
+                ${isAdmin ? `<td><input type="checkbox" class="form-check-input bulk-item me-2" name="ids" value="${orderItemId}" form="bulkForm" aria-label="Select record" /><button type="button" class="btn btn-outline-danger btn-sm delete-order" data-id="${orderItemId}" aria-label="Delete record"><i class="bi bi-trash"></i></button></td>` : ''}
 
             </tr>`;
 

@@ -61,6 +61,9 @@ namespace BookNest.Services
             _dbContext.Publications.AsNoTracking().Where(p => p.Status == Publication.Approved)
                 .OrderByDescending(p => p.ReviewedAt).ToListAsync();
 
+        public Task<List<Publication>> GetAllAsync() =>
+            _dbContext.Publications.AsNoTracking().OrderByDescending(p => p.SubmittedAt).ToListAsync();
+
         public Task<List<Publication>> GetByAuthorAsync(string username) =>
             _dbContext.Publications.AsNoTracking().Where(p => p.AuthorUsername == username)
                 .OrderByDescending(p => p.SubmittedAt).ToListAsync();

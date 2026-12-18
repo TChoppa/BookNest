@@ -158,6 +158,7 @@ namespace BookNest.Controllers
                 PasswordChange.UnChanged => new { success = false, message = "Error While Changing Password" },
                 PasswordChange.PasswordMismatch => new { success = false, message = "Both Password Should be Same" },
                 PasswordChange.DuplicatePassword => new { success = false, message = "Previous Password is same" },
+                PasswordChange.NotAllowed => new { success = false, message = "Password reset is available only for Student and Faculty accounts" },
                 PasswordChange.Success => new { success = true, message = "Password Changed Successfully" },
                 _ => new { success = false, message = "Invalid Credentials" }
             };

@@ -20,6 +20,16 @@
     </a>
 </div>
 
+@if (User.IsInRole("Admin") && Model.Any())
+{
+    <partial name="_BulkDelete" model='(Url.Action("Rooms", "AdminDelete")!, "Their members and attached files are removed too.")' />
+}
+
+@if (!Model.Any())
+{
+    <div class="empty-card">No ClubHost rooms yet.</div>
+}
+
 <div class="row">
     @foreach (var room in Model)
     {
@@ -28,6 +38,10 @@
         <div class="col-12 col-md-6 col-lg-4 mb-4">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <input type="checkbox" class="form-check-input bulk-item float-end" name="ids" value="@room.Id" form="bulkForm" aria-label="Select room" />
+                    }
                     <h5 class="card-title">@room.Topic</h5>
                     <p class="card-subtitle text-muted mb-2">Code: @room.ClubHostCode</p>
 

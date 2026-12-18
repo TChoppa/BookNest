@@ -8,6 +8,7 @@ namespace BookNest.IServices
         // returns an error message, or null when the book was submitted
         Task<string?> SubmitAsync(string username, PublicationSubmitDto dto);
         Task<List<Publication>> GetApprovedAsync();
+        Task<List<Publication>> GetAllAsync();
         Task<List<Publication>> GetByAuthorAsync(string username);
         Task<List<Publication>> GetPendingAsync();
         Task<Publication?> GetAsync(int publicationId);

@@ -23,7 +23,7 @@ namespace BookNest.Migrations
                 table: "Orders",
                 type: "datetime2",
                 nullable: false,
-                defaultValue: true);
+                defaultValue: new DateTime(1, 1, 1));
         }
 
         /// <inheritdoc />

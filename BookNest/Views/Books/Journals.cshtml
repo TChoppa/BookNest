@@ -155,21 +155,6 @@
             opacity: 0.5;
         }
 
-    /* ── Empty State ── */
-    .empty-state {
-        text-align: center;
-        padding: 60px 20px;
-        color: #a89fd8;
-        font-size: 14px;
-    }
-
-        .empty-state i {
-            font-size: 36px;
-            display: block;
-            margin-bottom: 12px;
-            opacity: 0.4;
-        }
-
     /* ── Cart Button ── */
     .view-orders-btn {
         position: fixed;
@@ -257,10 +242,7 @@
 
                         if (books.length === 0) {
                             html = '<div class="col-12">' + 
-                                   '<div class="empty-state">' +
-                                   '<i class="bi bi-journal-x"></i>' +
-                                   'No journals available at the moment.' +
-                                   '</div></div>';
+                                   '<div class="empty-card">No journals available at the moment.</div></div>';
                             $('#journalRow').html(html);
                             return;
                         }
@@ -326,10 +308,7 @@
                     error: function () {
                         $('#journalRow').html(
                             '<div class="col-12">' +
-                            '<div class="empty-state">' +
-                            '<i class="bi bi-exclamation-circle"></i>' +
-                            'Failed to load journals. Please try again.' +
-                            '</div></div>'
+                            '<div class="empty-card">Failed to load journals. Please try again.</div></div>'
                         );
                     }
                 });

@@ -6,6 +6,7 @@
         UserNotFound,
         PasswordMismatch,
         DuplicatePassword,
-        UnChanged
+        UnChanged,
+        NotAllowed
     }
 }

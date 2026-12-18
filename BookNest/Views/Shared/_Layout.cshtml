@@ -105,6 +105,8 @@
         .hamburger { display: none; font-size: 1.45rem; cursor: pointer; color: var(--nest-ink); }
 
         .main-body { flex-grow: 1; overflow-y: auto; padding: 30px 34px; scrollbar-gutter: stable; }
+        /* one look for every "nothing to show" message */
+        .empty-card { width: 90%; max-width: 520px; margin: 80px auto; padding: 22px 24px; text-align: center; font-size: 1.4rem; font-weight: 700; color: var(--nest-ink); background: #fff; border: 1.5px solid #dbeafe; border-radius: 22px; box-shadow: 0 6px 15px rgba(79, 70, 229, .08); }
         .arrow-icon { transition: transform .3s ease; }
         .nav-link[aria-expanded="true"] .arrow-icon { transform: rotate(180deg); }
 
@@ -196,14 +198,15 @@
                 @if (User.IsInRole("Admin"))
                 {
                     <li class="nav-item"><a class="nav-link" href="@Url.Action("Manage", "Sales")"><i class="bi bi-cash-stack"></i> Sales &amp; Commission</a></li>
+                    <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Users")"><i class="bi bi-people"></i> Manage Users</a></li>
                 }
                 <li class="nav-item"><a class="nav-link" href="@Url.Action("ViewCart", "CartControllercs")"><i class="bi bi-cart"></i> Cart</a></li>
                 <li class="nav-item"><a class="nav-link" href="@Url.Action("GetOrderByUsername", "Order")"><i class="bi bi-box"></i> Orders</a></li>
-                @if (User.IsInRole("Student") || User.IsInRole("Librarian"))
+                @if (User.IsInRole("Student") || User.IsInRole("Librarian") || isAdminUser)
                 {
                     <li class="nav-item">
                         <a class="nav-link" href="@Url.Action("Index", "Waitlist")">
-                            <i class="bi bi-hourglass-split"></i> @(User.IsInRole("Librarian") ? "Waitlist Offers" : "My Waitlist")
+                            <i class="bi bi-hourglass-split"></i> @(isAdminUser ? "Waitlist" : User.IsInRole("Librarian") ? "Waitlist Offers" : "My Waitlist")
                             @if (User.IsInRole("Student"))
                             {
                                 <span id="waitlistNotificationCount" class="badge bg-danger d-none">0</span>
@@ -260,6 +263,10 @@
             </div>
 
             <div class="main-body">
+                @if (isAdminUser && TempData["Message"] is string adminMessage && ViewContext.RouteData.Values["controller"] as string is "Order" or "ClubHost" or "Waitlist")
+                {
+                    <div class="alert alert-info">@adminMessage</div>
+                }
                 @RenderBody()
             </div>
 
@@ -340,6 +347,18 @@
                 window.setInterval(refreshReviewNotifications, 15000);
             </text>
         }
+
+        // admin multi-select delete
+        $(document).on('change', '#selectAll', function () { $('.bulk-item').prop('checked', this.checked); });
+        $(document).on('submit', '#bulkForm', function (e) {
+            const count = $('.bulk-item:checked').length;
+            if (!count) {
+                e.preventDefault();
+                alert('Select at least one record.');
+            } else if (!confirm('Delete ' + count + ' selected? ' + $(this).data('warning'))) {
+                e.preventDefault();
+            }
+        });
 
         $('#sidebar .nav-link').each(function () {
 

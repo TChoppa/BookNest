@@ -15,7 +15,7 @@
 
 @if (!Model.Any())
 {
-    <p>There are no books waiting for review.</p>
+    <div class="empty-card">There are no books waiting for review.</div>
 }
 
 @foreach (var book in Model)

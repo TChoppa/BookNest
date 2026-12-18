@@ -5,18 +5,27 @@
     var isLibrarian = (bool)(ViewBag.IsLibrarian ?? false);
 }
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        @if (Model == null || Model.Count == 0)
-        {
-            <p class="mb-0">@(isLibrarian ? "There are no active waitlist offers." : "You have no waitlist entries yet.")</p>
-        }
-        else
-        {
+@if (User.IsInRole("Admin") && Model != null && Model.Count > 0)
+{
+    <partial name="_BulkDelete" model='(Url.Action("Waitlist", "AdminDelete")!, "Reserved copies go back to stock.")' />
+}
+
+@if (Model == null || Model.Count == 0)
+{
+    <div class="empty-card">@(User.IsInRole("Admin") ? "There are no waitlist entries." : isLibrarian ? "There are no active waitlist offers." : "You have no waitlist entries yet.")</div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body">
             <div class="table-responsive">
                 <table class="table align-middle">
                     <thead>
                         <tr>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <th></th>
+                            }
                             @if (isLibrarian)
                             {
                                 <th>Student</th>
@@ -35,6 +44,10 @@
                         @foreach (var entry in Model)
                         {
                             <tr>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <td><input type="checkbox" class="form-check-input bulk-item" name="ids" value="@entry.WaitlistId" form="bulkForm" aria-label="Select entry" /></td>
+                                }
                                 @if (isLibrarian)
                                 {
                                     <td>@entry.Username</td>
@@ -74,7 +87,7 @@
                                 @if (isLibrarian)
                                 {
                                     <td>
-                                        @if (entry.Status == "Accepted")
+                                        @if (entry.Status == "Accepted" && !User.IsInRole("Admin"))
                                         {
                                             <button type="button" class="btn btn-sm btn-primary mark-collected" data-id="@entry.WaitlistId">Mark collected</button>
                                         }
@@ -98,9 +111,9 @@
                     </tbody>
                 </table>
             </div>
-        }
+        </div>
     </div>
-</div>
+}
 
 @section Scripts {
     <script>
