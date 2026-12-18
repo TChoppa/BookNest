@@ -1,0 +1,50 @@
+@model List<BookNest.Models.User>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.PageTitle = "Manage Users";
+    List<BookNest.Models.RoleMaster> roles = ViewBag.Roles;
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info">@message</div>
+}
+
+@if (User.IsInRole("Admin") && Model.Count > 1)
+{
+    <partial name="_BulkDelete" model='(Url.Action("Users", "AdminDelete")!, "Their orders, cart and waitlist entries are removed too.")' />
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th></th><th>Username</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>
+                        @if (!string.Equals(user.Username, User.Identity!.Name, StringComparison.OrdinalIgnoreCase))
+                        {
+                            <input type="checkbox" class="form-check-input bulk-item" name="ids" value="@user.Id" form="bulkForm" aria-label="Select @user.Username" />
+                        }
+                    </td>
+                    <td>@user.Username</td>
+                    <td>@user.Firstname @user.Lastname</td>
+                    <td>@user.Email</td>
+                    <td>
+                        <form asp-action="ChangeRole" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="userId" value="@user.Id" />
+                            <select name="roleId" class="form-select form-select-sm" style="max-width:160px;" aria-label="Role of @user.Username">
+                                @foreach (var role in roles)
+                                {
+                                    <option value="@role.RoleId" selected="@(role.RoleId == user.Fk_RoleId)">@role.Name</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

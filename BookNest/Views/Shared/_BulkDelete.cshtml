@@ -1,0 +1,10 @@
+@model (string Url, string Warning)
+@* Admin only. Tick boxes anywhere on the page with: class="bulk-item" name="ids" form="bulkForm" *@
+<form id="bulkForm" action="@Model.Url" method="post" class="d-flex align-items-center gap-3 mb-3" data-warning="@Model.Warning">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    <label class="form-check-label d-flex align-items-center gap-2">
+        <input type="checkbox" id="selectAll" class="form-check-input m-0" /> Select all
+    </label>
+    <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Delete selected</button>
+</form>

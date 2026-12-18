@@ -9,6 +9,7 @@ namespace BookNest.Models
         public const string Pending = "Pending";
         public const string Approved = "Approved";
         public const string Rejected = "Rejected";
+        public const string Removed = "Removed";
 
         public int PublicationId { get; set; }
         [MaxLength(256)] public string AuthorUsername { get; set; } = string.Empty;
