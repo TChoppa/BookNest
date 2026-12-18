@@ -60,7 +60,7 @@ namespace BookNest.Services
            // await _cartRepo.UpdateBook(book);
             return AddToCartEnum.Success;
         }
-        public async Task<AddToCartEnum> IncreaseQtyByOne(CartDTO cart)
+        public async Task<AddToCartEnum> IncreaseQtyByOne(CartDTO cart, int maxQty = int.MaxValue)
         {
             //var book = await _cartRepo.GetBookById(cart.BookId);
             //if (book == null)
@@ -70,6 +70,8 @@ namespace BookNest.Services
             var existingCart = await _cartRepo.GetCartByIdBookId(cart);                 
             if (existingCart == null)
                 return AddToCartEnum.BookNotFound;
+            if (existingCart.AvailableQuantity >= maxQty)
+                return AddToCartEnum.LimitReached;
             existingCart.AvailableQuantity += 1;
            // book.AvailableQuantity--;
             await _cartRepo.UpdateCart(existingCart);
@@ -93,11 +95,13 @@ namespace BookNest.Services
             return AddToCartEnum.Success;
         }
 
-        public async Task<AddToCartEnum> IncreaseQtyByOneInCart(int cartId)
+        public async Task<AddToCartEnum> IncreaseQtyByOneInCart(int cartId, int maxQty = int.MaxValue)
         {
             var cartItem = await _cartRepo.GetCartByIdCartId(cartId);
             if(cartItem == null)
                 return AddToCartEnum.CartNotFound;
+            if (cartItem.AvailableQuantity >= maxQty)
+                return AddToCartEnum.LimitReached;
             cartItem.AvailableQuantity++;
             await _cartRepo.UpdateCart(cartItem);
             //var book = await _cartRepo.GetBookById(cartItem.BookId);

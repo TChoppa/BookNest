@@ -73,6 +73,10 @@ else
     <table class="table align-middle">
         <thead>
             <tr>
+                @if (isAdmin)
+                {
+                    <th style="width:40px"></th>
+                }
                 <th>Username</th>
                 <th>Book</th>
                 <th>Title</th>
@@ -95,6 +99,10 @@ else
             @foreach (var order in Model)
             {
                 <tr>
+                    @if (isAdmin)
+                    {
+                        <td><input type="checkbox" class="form-check-input bulk-item" name="ids" value="@order.OrderItemId" form="bulkForm" aria-label="Select record" /></td>
+                    }
                     <td>@order.Username</td>
                     <td>
                         <div style="display:flex; align-items:center; gap:10px;">
@@ -169,7 +177,6 @@ else
                     @if (isAdmin)
                     {
                         <td>
-                            <input type="checkbox" class="form-check-input bulk-item me-2" name="ids" value="@order.OrderItemId" form="bulkForm" aria-label="Select record" />
                             <button type="button" class="btn btn-outline-danger btn-sm delete-order" data-id="@order.OrderItemId" aria-label="Delete record">
                                 <i class="bi bi-trash"></i>
                             </button>
@@ -274,7 +281,7 @@ else
                 : "";
             return `
             <tr data-id="${orderItemId}">
-
+                ${isAdmin ? `<td><input type="checkbox" class="form-check-input bulk-item" name="ids" value="${orderItemId}" form="bulkForm" aria-label="Select record" /></td>` : ''}
                 <td>${username}</td>
 
                 <td>
@@ -319,7 +326,7 @@ else
                     ${returnStatusBadge}
                 </td>
 
-                ${isAdmin ? `<td><input type="checkbox" class="form-check-input bulk-item me-2" name="ids" value="${orderItemId}" form="bulkForm" aria-label="Select record" /><button type="button" class="btn btn-outline-danger btn-sm delete-order" data-id="${orderItemId}" aria-label="Delete record"><i class="bi bi-trash"></i></button></td>` : ''}
+                ${isAdmin ? `<td><button type="button" class="btn btn-outline-danger btn-sm delete-order" data-id="${orderItemId}" aria-label="Delete record"><i class="bi bi-trash"></i></button></td>` : ''}
 
             </tr>`;
 
@@ -511,7 +518,7 @@ else
                                .attr("data-fine-amount", updatedFine)
                                .attr("title", "")
                                .css({ "pointer-events": "none", "cursor": "default" });
-                           row.children().eq(9).html(`<span class="text-danger ps-3">₹${updatedFine}</span>`);
+                           row.children().eq(isAdmin ? 10 : 9).html(`<span class="text-danger ps-3">₹${updatedFine}</span>`);
                        },
                        error: function (xhr) {
                            var message = xhr.responseJSON && xhr.responseJSON.message

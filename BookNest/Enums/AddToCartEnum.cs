@@ -5,6 +5,7 @@
         BookNotFound,
         BookOutOfStock,
         CartNotFound,
+        LimitReached,
         Success
     }
 }

@@ -56,11 +56,12 @@ namespace BookNest.Controllers
         {
             if (cartDto == null)
                 return BadRequest(new { success = false, message = "" });
-            var result = await _cartService.IncreaseQtyByOne(cartDto);
+            var result = await _cartService.IncreaseQtyByOne(cartDto, User.IsInRole("Student") ? 1 : User.IsInRole("Faculty") ? 5 : int.MaxValue);
             var res = result switch
             {
                 AddToCartEnum.BookNotFound => new { success = false, message = "Book Not Found" },
                 AddToCartEnum.BookOutOfStock => new { success = false, message = "Book Out Of Stock" },
+                AddToCartEnum.LimitReached => new { success = false, message = "Quantity limit reached for your role" },
                 AddToCartEnum.Success => new { success = true, message = "Added Sucessfully" },
                 _ => new { success = false, message = "" }
 
@@ -89,12 +90,13 @@ namespace BookNest.Controllers
         {
             if (cartId==0)
                 return BadRequest(new { success = false, message = "" });
-            var result = await _cartService.IncreaseQtyByOneInCart(cartId);
+            var result = await _cartService.IncreaseQtyByOneInCart(cartId, User.IsInRole("Student") ? 1 : User.IsInRole("Faculty") ? 5 : int.MaxValue);
             var res = result switch
             {
                 AddToCartEnum.BookNotFound => new { success = false, message = "Book Not Found" },
                 AddToCartEnum.BookOutOfStock => new { success = false, message = "Book Out Of Stock" },
                 AddToCartEnum.CartNotFound => new { success = false, message = "Cart Not Found" },
+                AddToCartEnum.LimitReached => new { success = false, message = "Quantity limit reached for your role" },
                 AddToCartEnum.Success => new { success = true, message = "Added Sucessfully" },
                 _ => new { success = false, message = "" }
 
