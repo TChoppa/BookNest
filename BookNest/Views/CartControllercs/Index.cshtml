@@ -254,9 +254,15 @@
 
             $("#confirmBtn").click(function (e) {
                  e.preventDefault();
+                var $confirm = $(this);
+                if ($confirm.data("busy")) return;   // ignore double clicks
+                $confirm.data("busy", true).css("opacity", 0.6).text("Confirming...");
                 $.ajax({
                     url: '/Order/ConfirmOrder',
                     type: 'POST',
+                    complete: function () {
+                        $confirm.data("busy", false).css("opacity", "").html('<i class="bi bi-cart-check"></i> Confirm Order');
+                    },
                     success: function (response) {
                         console.log(response); // debug
                         if (response.success) {
@@ -274,6 +280,7 @@
 
             // OK button redirect
             $("#okBtn").click(function () {
+                $(this).prop("disabled", true).text("Opening orders...");
                 window.location.href = "/Order/GetOrderByUsername";
             });
             $("#closeCartBtn").click(function () {

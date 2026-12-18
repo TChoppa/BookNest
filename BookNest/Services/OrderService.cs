@@ -169,7 +169,8 @@ namespace BookNest.Services
                     Action = i.Action,
                     ReturnStatus = i.ReturnStatus,
                     Username = parent.Username,
-                    Year = book?.Year
+                    Year = book?.Year,
+                    Branch = book?.BranchName ?? string.Empty
                 };
             }).ToList();
 
@@ -225,7 +226,8 @@ namespace BookNest.Services
                     Action = oi.Action,
                     ReturnStatus = oi.ReturnStatus,
                     Username = o.Username,
-                    Year = book?.Year
+                    Year = book?.Year,
+                    Branch = book?.BranchName ?? string.Empty
                 };
             }).ToList();
 
@@ -390,7 +392,8 @@ namespace BookNest.Services
                     ReturnDate = parent.ReturnDate,
                     FineAmount = fineAmount,
                     Status = i.Status,
-                    Year = book?.Year
+                    Year = book?.Year,
+                    Branch = book?.BranchName ?? string.Empty
                 });
             }
 

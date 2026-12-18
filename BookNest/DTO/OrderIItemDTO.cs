@@ -17,6 +17,7 @@
 
         public string Username { get; set; }= string.Empty;
         public string Year { get; set; } = string.Empty;
+        public string Branch { get; set; } = string.Empty;
 
 
     }

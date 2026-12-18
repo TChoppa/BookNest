@@ -81,6 +81,7 @@ else
                 <th>Book</th>
                 <th>Title</th>
                 <th>Year</th>
+                <th>Branch</th>
                 <th>Order Code</th>
                 <th>Quantity</th>
                 <th>Order Date</th>
@@ -115,6 +116,7 @@ else
                     </td>
                     <td>@order.Title</td>
                     <td>@order.Year</td>
+                    <td>@order.Branch</td>
                     <td><span class="text-primary">@order.OrderCode</span></td>
                     <td>@order.Quantity</td>
                     <td id="DateStyle">@order.OrderDate.ToString("yyyy-MM-dd hh:mm")</td>
@@ -236,6 +238,7 @@ else
             const imageUrl = o.imageUrl || '';
             const title = o.title || '';
             const year = o.year || o.year ||'';
+            const branch = o.branch || '';
             const orderCode = o.orderCode || '';
             const quantity = o.quantity || 0;
             const orderDate = o.orderDate || null;
@@ -292,6 +295,7 @@ else
 
                 <td>${title}</td>
                 <td>${year}</td>
+                <td>${branch}</td>
 
                 <td>
                     <span class="text-primary">${orderCode}</span>
@@ -518,7 +522,7 @@ else
                                .attr("data-fine-amount", updatedFine)
                                .attr("title", "")
                                .css({ "pointer-events": "none", "cursor": "default" });
-                           row.children().eq(isAdmin ? 10 : 9).html(`<span class="text-danger ps-3">₹${updatedFine}</span>`);
+                           row.children().eq(isAdmin ? 11 : 10).html(`<span class="text-danger ps-3">₹${updatedFine}</span>`);
                        },
                        error: function (xhr) {
                            var message = xhr.responseJSON && xhr.responseJSON.message

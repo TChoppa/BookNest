@@ -60,6 +60,7 @@ else
                 <th>Book</th>
                 <th>Title</th>.
                 <th>Year</th>
+                <th>Branch</th>
                 <th>Order Code</th>
                 <th>Quantity</th>
                 <th>Order Date</th>
@@ -88,6 +89,7 @@ else
                     </td>
                     <td><span>@order.Title</span></td>
                     <td><span>@order.Year</span></td>
+                    <td><span>@order.Branch</span></td>
                     <td> <span class="text-primary">@order.OrderCode</span></td>
                     <td>@order.Quantity</td>
                     <td>@order.OrderDate.ToString("yyyy-MM-dd hh:mm")</td>
@@ -127,13 +129,11 @@ else
                     </td>
                     @if ((bool?)(ViewBag.IsUserView) == true)
                     {
-                        <td class="text-center">
-                            <button class="btn btn-link p-0 delete-order-item"
-                                    data-id="@order.OrderItemId"
-                                    title="Delete"
-                                    @( (order.Status ?? "").ToLowerInvariant() == "pending" ? "" : "disabled")>
-                                <i class="bi bi-trash-fill"></i>
-                            </button>
+                        <td>
+                            @{ var canDelete = (order.Status ?? "").ToLowerInvariant() == "pending"; }
+                            &nbsp;&nbsp;<i class="bi bi-trash-fill delete-order-item @(canDelete ? "text-danger" : "text-muted disabled-delete")"
+                               data-id="@order.OrderItemId"
+                               title="@(canDelete ? "Delete" : "Cannot delete approved order")"></i>
                         </td>
                     }
                 </tr>
@@ -174,7 +174,6 @@ else
         <button id="nextBtn" class="btn btn-primary btn-sm @nextDisabled" type="button">Next</button>
     </div>
 </div>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
@@ -269,6 +268,7 @@ else
             const imageUrl = o.imageUrl || o.ImageUrl || '';
             const title = o.title || o.Title || '';
             const year = o.year || o.year ||'';
+            const branch = o.branch || '';
             const orderCode = o.orderCode || o.OrderCode || '';
             const quantity = o.quantity || o.Quantity || 0;
             const orderDate = o.orderDate || o.OrderDate || null;
@@ -312,6 +312,7 @@ else
                 </td>
                 <td><span>${title}</span></td>
                 <td><span>${year}</span></td>
+                <td><span>${branch}</span></td>
                 <td><span class="text-primary">${orderCode}</span></td>
                 <td>${quantity}</td>
                 <td>${orderDate ? fmt(orderDate) : ''}</td>
